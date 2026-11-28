@@ -71,8 +71,7 @@
       "sections": [
         "Copper blocks",
         "Light and decoration",
-        "Ingots and raw copper",
-        "Tools and armour"
+        "Ingots and raw copper"
       ]
     },
     {
@@ -1106,88 +1105,11 @@
       "section": "Ingots and raw copper"
     },
     {
-      "id": "copper_nugget",
-      "name": "Copper Nugget",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Ingots and raw copper"
-    },
-    {
-      "id": "raw_copper",
-      "name": "Raw Copper",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Ingots and raw copper"
-    },
-    {
       "id": "raw_copper_block",
       "name": "Block of Raw Copper",
       "price": "Price coming soon",
       "floor": "Copper",
       "section": "Ingots and raw copper"
-    },
-    {
-      "id": "copper_sword",
-      "name": "Copper Sword",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_pickaxe",
-      "name": "Copper Pickaxe",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_axe",
-      "name": "Copper Axe",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_shovel",
-      "name": "Copper Shovel",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_hoe",
-      "name": "Copper Hoe",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_helmet",
-      "name": "Copper Helmet",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_chestplate",
-      "name": "Copper Chestplate",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_leggings",
-      "name": "Copper Leggings",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
-    },
-    {
-      "id": "copper_boots",
-      "name": "Copper Boots",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Tools and armour"
     },
     {
       "id": "rotten_flesh",
