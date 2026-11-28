@@ -81,6 +81,24 @@
       return r.json();
     }).then(function (st) {
       var when = 'Counted ' + new Date(st.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+      // free section: whatever is in the free chests right now, with counts, never "Sold out" (owner 2026-11-28)
+      var freeFloor = d.floors.filter(function (f) { return f.name === 'Free items'; })[0];
+      if (st.free && freeFloor) freeFloor.sections.forEach(function (s) {
+        var ul = lists[freeFloor.name + '/' + s]; if (!ul) return;
+        ul.textContent = '';
+        var ids = Object.keys(st.free).sort(function (a, b) { return st.free[b] - st.free[a]; });
+        if (!ids.length) { ul.appendChild(el('li', 'niche')).appendChild(el('p', 'note', 'Empty right now. Check back soon.')); return; }
+        ids.forEach(function (id) {
+          var p = d.products.filter(function (x) { return x.id === id; })[0];
+          var li = ul.appendChild(el('li', 'niche')), box = el('div', 'icon'), img = new Image(40, 40);
+          img.alt = ''; img.loading = 'lazy'; img.src = d.icons.replace('{id}', encodeURIComponent(id)); box.appendChild(img);
+          var t = el('div', 'txt');
+          t.appendChild(el('h5', 'name', p ? p.name : id.split('_').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ')));
+          t.appendChild(el('p', 'price', 'Free, take as much as you want'));
+          var n = el('p', 'stock', st.free[id].toLocaleString('en-GB') + ' in the chests'); n.title = when; t.appendChild(n);
+          li.appendChild(box); li.appendChild(t);
+        });
+      });
       // prices: the in-game frame names win over data.json (owner 2026-11-28), e.g. "2 Stacks per Diamond" -> "2 stacks per diamond"
       if (st.prices) document.querySelectorAll('.niche[data-id]').forEach(function (li) {
         var ids = li.dataset.colours ? [li.dataset.id].concat(COLOURS.map(function (c) { return li.dataset.colours.replace('{c}', c); })) : [li.dataset.id];
