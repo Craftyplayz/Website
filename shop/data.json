@@ -67,6 +67,15 @@
       ]
     },
     {
+      "name": "Copper",
+      "sections": [
+        "Copper blocks",
+        "Light and decoration",
+        "Ingots and raw copper",
+        "Tools and armour"
+      ]
+    },
+    {
       "name": "Free items",
       "label": "Free items: take as much as you want",
       "sections": [
@@ -969,6 +978,216 @@
           "url": "/shop/mapart/"
         }
       ]
+    },
+    {
+      "id": "copper_block",
+      "name": "Block of Copper",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Copper blocks",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "cut_copper",
+      "name": "Cut Copper",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Copper blocks",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "cut_copper_stairs",
+      "name": "Cut Copper Stairs",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Copper blocks",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "cut_copper_slab",
+      "name": "Cut Copper Slab",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Copper blocks",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "chiseled_copper",
+      "name": "Chiseled Copper",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Copper blocks",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_grate",
+      "name": "Copper Grate",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Copper blocks",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_bulb",
+      "name": "Copper Bulb",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_lantern",
+      "name": "Copper Lantern",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_torch",
+      "name": "Copper Torch",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration"
+    },
+    {
+      "id": "copper_door",
+      "name": "Copper Door",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_trapdoor",
+      "name": "Copper Trapdoor",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_bars",
+      "name": "Copper Bars",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_chain",
+      "name": "Copper Chain",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_chest",
+      "name": "Copper Chest",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_golem_statue",
+      "name": "Copper Golem Statue",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Light and decoration",
+      "note": "All oxidation stages, waxed or unwaxed"
+    },
+    {
+      "id": "copper_ingot",
+      "name": "Copper Ingot",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Ingots and raw copper"
+    },
+    {
+      "id": "copper_nugget",
+      "name": "Copper Nugget",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Ingots and raw copper"
+    },
+    {
+      "id": "raw_copper",
+      "name": "Raw Copper",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Ingots and raw copper"
+    },
+    {
+      "id": "raw_copper_block",
+      "name": "Block of Raw Copper",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Ingots and raw copper"
+    },
+    {
+      "id": "copper_sword",
+      "name": "Copper Sword",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_pickaxe",
+      "name": "Copper Pickaxe",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_axe",
+      "name": "Copper Axe",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_shovel",
+      "name": "Copper Shovel",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_hoe",
+      "name": "Copper Hoe",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_helmet",
+      "name": "Copper Helmet",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_chestplate",
+      "name": "Copper Chestplate",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_leggings",
+      "name": "Copper Leggings",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
+    },
+    {
+      "id": "copper_boots",
+      "name": "Copper Boots",
+      "price": "Price coming soon",
+      "floor": "Copper",
+      "section": "Tools and armour"
     },
     {
       "id": "rotten_flesh",
