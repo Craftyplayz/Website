@@ -71,7 +71,7 @@
       "sections": [
         "Copper blocks",
         "Light and decoration",
-        "Ingots and raw copper"
+        "Ingots"
       ]
     },
     {
@@ -1102,14 +1102,7 @@
       "name": "Copper Ingot",
       "price": "Price coming soon",
       "floor": "Copper",
-      "section": "Ingots and raw copper"
-    },
-    {
-      "id": "raw_copper_block",
-      "name": "Block of Raw Copper",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Ingots and raw copper"
+      "section": "Ingots"
     },
     {
       "id": "rotten_flesh",
