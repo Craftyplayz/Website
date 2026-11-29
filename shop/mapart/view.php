@@ -1,8 +1,8 @@
 <?php
-// One map art request, saved by request.php in requests/<id>/: full details, materials and the files
+// One map art request, saved by request.php in data/<id>/: full details, materials and the files
 // (schematic, map art PNG, original picture). view.php?id=<id> shows the page; &f=nbt|png|jpg downloads a file.
 $id = (string)($_GET['id'] ?? '');
-$dir = __DIR__ . "/requests/$id";
+$dir = __DIR__ . "/data/$id";
 $r = preg_match('/^[0-9a-f]{16}$/', $id) ? json_decode((string)@file_get_contents("$dir/request.json"), true) : null;
 header('X-Robots-Tag: noindex');
 if (!is_array($r)) {

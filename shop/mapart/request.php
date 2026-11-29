@@ -1,6 +1,6 @@
 <?php
 // Castle Crafty map art request: the quote page posts the map art PNG, a small copy of the original picture, the
-// schematic (.nbt) and the settings here. This saves them under requests/<id>/ (server only, shown by view.php) and
+// schematic (.nbt) and the settings here. This saves them under data/<id>/ (server only, shown by view.php) and
 // sends one message to Discord (#mapart requests) with the map art, the schematic and a link to the request page.
 // The webhook URL is in webhook.php next to this file ($mapartwebhook), which is not in git.
 header('Content-Type: application/json; charset=utf-8');
@@ -68,7 +68,7 @@ if (!empty($q['preprocessing']) && is_array($q['preprocessing'])) $style[] = 'Br
 
 // save it all for the request page (view.php?id=...); the id is random, so a page can't be guessed
 $id = bin2hex(random_bytes(8));
-$store = __DIR__ . "/requests/$id";
+$store = __DIR__ . "/data/$id";
 $link = "https://craftyplayz.com/shop/mapart/view.php?id=$id";
 $saved = @mkdir($store, 0700, true)
     && move_uploaded_file($map['tmp_name'], "$store/mapart.png")

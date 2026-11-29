@@ -127,6 +127,8 @@ RewriteRule ^shop/(requests|casino)(/|\.php)?$ /shop/#$1 [NE,R=301,L]
 # shop admin lives in /private/ so its password applies; rewritten (not redirected) so the URL stays /shop/admin/
 RewriteRule ^shop/admin/?$ /private/shop-admin/index.php [L]
 RewriteRule ^shop/admin/data$ /private/shop-admin/data.php [L]
+# map art requests list (deny / complete), also behind /private/'s password; the saved requests live in shop/mapart/data/
+RewriteRule ^shop/mapart/requests/?$ /private/mapart-requests/index.php [L]
 # casino games: one page, /shop/game.html, reads the slug from the URL and the rules from shop/data.json
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
