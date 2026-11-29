@@ -36,15 +36,25 @@ $size = array_map('intval', (array)($q['size'] ?? []));
 if (count($size) !== 2 || $size[0] < 1 || $size[0] > 10 || $size[1] < 1 || $size[1] > 10) done(400, 'The map size is not valid.');
 $better = ($q['blocks'] ?? '') === 'better';
 $stairs = !empty($q['stairs']);
-// the price is worked out here again, so a changed page can't send a cheaper quote
-$price = (int)round($size[0] * $size[1] * 64 * ($better ? 1.5 : 1) * ($stairs ? 2 : 1));
-$deposit = (int)ceil($price / 2);
-
 // the pictures
 $map = $_FILES['map'] ?? null;
 if (!$map || $map['error'] !== UPLOAD_ERR_OK || $map['size'] > 6 * 1024 * 1024) done(400, 'The map art picture was missing or too big.');
 $info = @getimagesize($map['tmp_name']);
 if (!$info || $info[2] !== IMAGETYPE_PNG || $info[0] !== $size[0] * 128 || $info[1] !== $size[1] * 128) done(400, "The map art picture doesn't match the size.");
+
+// the price is worked out here again, so a changed page can't send a cheaper quote.
+// Transparent pixels (no block) lower it: price x (1 - 0.8 x transparent share), so half transparent = 60% (owner 2026-11-29).
+$clear = 0.0;
+$img = function_exists('imagecreatefrompng') ? @imagecreatefrompng($map['tmp_name']) : false;
+if ($img) {
+    $w = imagesx($img); $h = imagesy($img); $n = 0;
+    for ($y = 0; $y < $h; $y++) for ($x = 0; $x < $w; $x++) if (((imagecolorat($img, $x, $y) >> 24) & 0x7F) > 63) $n++; // GD alpha: 0 opaque .. 127 clear
+    imagedestroy($img);
+    $clear = round($n / ($w * $h), 2);
+}
+$full = $size[0] * $size[1] * 64 * ($better ? 1.5 : 1) * ($stairs ? 2 : 1);
+$price = max(1, (int)round($full * (1 - 0.8 * $clear)));
+$deposit = (int)ceil($price / 2);
 $orig = $_FILES['original'] ?? null;
 $hasOrig = $orig && $orig['error'] === UPLOAD_ERR_OK && $orig['size'] <= 4 * 1024 * 1024 && ($oi = @getimagesize($orig['tmp_name'])) && $oi[2] === IMAGETYPE_JPEG;
 // the schematic: a gzipped NBT file made in the browser by MapartCraft's NBT worker
@@ -63,6 +73,7 @@ $items = array_sum(array_column($mats, 1));
 // the Discord message
 $e = function ($s) { return str_replace(['@', '`', '*', '_', '~', '|', '>'], ['@​', "'", '\*', '\_', '\~', '\|', '\>'], $s); }; // no pings or formatting from player text
 $style = [($better ? 'Better colour' : 'Concrete'), ($stairs ? 'Staircase' : 'Flat'), 'Dithering: ' . $clean($q['dither'] ?? '', 30), 'Better colour matching: ' . (!empty($q['betterMatching']) ? 'on' : 'off'), 'Crop: ' . $clean($q['crop'] ?? '', 10)];
+if ($clear > 0) $style[] = 'Transparent: ' . round($clear * 100) . '% (price × ' . round(1 - 0.8 * $clear, 2) . ')';
 if (!empty($q['manual']) && is_array($q['manual'])) $style[] = 'Manual crop: zoom ' . (int)$q['manual'][0] / 10 . '×, ' . (int)$q['manual'][1] . '% across, ' . (int)$q['manual'][2] . '% down';
 if (!empty($q['preprocessing']) && is_array($q['preprocessing'])) $style[] = 'Brightness ' . (int)$q['preprocessing'][0] . '%, contrast ' . (int)$q['preprocessing'][1] . '%, saturation ' . (int)$q['preprocessing'][2] . '%';
 

@@ -169,10 +169,18 @@
     }
 
     // ---------- price and materials ----------
+    // transparent share of the map pixels (no block there); owner 2026-11-29: half transparent costs 60%, so the price
+    // scales by 1 - 0.8 x share (a fully transparent map still costs 20%). request.php works it out again from the PNG.
+    function clearShare() {
+        const d = result.pixels.data; let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] < 128) n++;
+        return Math.round(n / (d.length / 4) * 100) / 100;
+    }
     function price(s) {
-        const maps = s.w * s.h, base = maps * PRICE.perMap;
-        const total = Math.round(base * (s.blocks === 'better' ? PRICE.better : 1) * (s.stairs ? PRICE.stairs : 1));
-        return { maps, base, total, deposit: Math.ceil(total / 2) };
+        const maps = s.w * s.h, base = maps * PRICE.perMap, clear = clearShare(), cut = 1 - 0.8 * clear;
+        const full = base * (s.blocks === 'better' ? PRICE.better : 1) * (s.stairs ? PRICE.stairs : 1);
+        const total = Math.max(1, Math.round(full * cut));
+        return { maps, base, full: Math.round(full), clear, total, deposit: Math.ceil(total / 2) };
     }
     function materials() {
         const per = {};
@@ -191,7 +199,8 @@
         $('psub').textContent = `${p.maps} map${p.maps > 1 ? 's' : ''} · ${num(blocks)} blocks`;
         const lines = [[`${p.maps} map${p.maps > 1 ? 's' : ''} × ${PRICE.perMap} diamonds`, num(p.base)]];
         if (s.blocks === 'better') lines.push(['Better colour × 1.5', `+${num(p.base * (PRICE.better - 1))}`]);
-        if (s.stairs) lines.push(['Staircase × 2', `+${num(p.total - p.base * (s.blocks === 'better' ? PRICE.better : 1))}`]);
+        if (s.stairs) lines.push(['Staircase × 2', `+${num(p.full - p.base * (s.blocks === 'better' ? PRICE.better : 1))}`]);
+        if (p.clear > 0) lines.push([`${Math.round(p.clear * 100)}% transparent`, `−${num(p.full - p.total)}`]);
         $('bd').innerHTML = lines.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') + `<dt class="tot">Total</dt><dd class="tot">${dia(p.total)}</dd><dt>Deposit before building (50%)</dt><dd>${dia(p.deposit)}</dd>`;
         $('mat-n').textContent = `${m.rows.length} kinds, ${num(blocks)} blocks`;
         const li = (rgb, name, n) => `<li><i style="background:rgb(${rgb})"></i><span>${name}</span><b>${num(n)}</b><small>${num(Math.ceil(n / 64))} stacks</small></li>`;
