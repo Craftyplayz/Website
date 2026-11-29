@@ -79,7 +79,7 @@ $card = function ($r, $isOpen) use ($h, $n, $when) {
 <style>
 .reqs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}
 .req{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;padding:14px;background:#050507;border:1px solid #23232b;border-radius:3px}
-.req .pic img{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid #6b4a2a}
+.req .pic img{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid #6b4a2a;background:repeating-conic-gradient(#2c2c35 0 25%,#1a1a21 0 50%) 0 0/16px 16px}
 .req h3{font-size:1.15rem;margin:0 0 8px}.req h3 a{color:#f0e6d0;text-decoration:none}
 .req .notes{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;background:#0b0b10;border:1px solid #23232b;border-radius:3px;margin:0 0 10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{text-decoration:none}

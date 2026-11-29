@@ -398,6 +398,7 @@ class Map_NBT {
 
     for (let rowNumber = 0; rowNumber < mapColoursLayoutColumn.length; rowNumber++) {
       const coloursLayoutBlock = mapColoursLayoutColumn[rowNumber];
+      if (coloursLayoutBlock.colourSetId === "-1") continue; // Castle Crafty: transparent pixel, no block (height carries on unchanged)
 
       const previousHeight = currentHeight;
       switch (coloursLayoutBlock.tone) {

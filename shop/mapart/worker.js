@@ -255,7 +255,7 @@ function getMapartImageDataAndMaterials() {
 
     let closestColourSetIdAndTone;
     if (
-      optionValue_modeNBTOrMapdat === MapModes.MAPDAT.uniqueId &&
+      // Castle Crafty: transparency in schematics too (a transparent pixel = no block); upstream only allowed it for mapdats
       optionValue_transparency &&
       canvasImageData.data[indexA] < optionValue_transparencyTolerance
     ) {

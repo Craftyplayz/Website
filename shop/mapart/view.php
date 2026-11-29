@@ -50,7 +50,7 @@ $maps = $w * $hh;
 <link rel="stylesheet" href="mapart.css?v=1">
 <style>
 .req{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start;padding:16px 0 24px}
-.req .frame img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.req .frame img{display:block;width:100%;height:auto;image-rendering:pixelated;background:repeating-conic-gradient(#2c2c35 0 25%,#1a1a21 0 50%) 0 0/16px 16px}
 .req .orig{margin-top:12px}.req .orig img{image-rendering:auto;max-height:70vh;object-fit:contain}
 .req .files{display:grid;gap:8px;margin:14px 0 0}
 .req .files .btn{text-align:center;text-decoration:none}

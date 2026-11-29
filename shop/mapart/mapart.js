@@ -118,7 +118,7 @@
         $('dims').textContent = `${s.w} × ${s.h} map${s.w * s.h > 1 ? 's' : ''} = ${num(s.w * 128)} × ${num(s.h * 128)} blocks`;
         const data = drawSource(s);
         if (worker) worker.terminate(); // a newer setting wins
-        worker = new Worker('worker.js?v=1');
+        worker = new Worker('worker.js?v=2');
         $('busy').hidden = false; $('bar').style.width = '0';
         worker.onmessage = e => {
             if (e.data.head === 'PROGRESS_REPORT') { $('bar').style.width = (e.data.body * 100) + '%'; return; }
@@ -138,15 +138,15 @@
             optionValue_mapSize_x: s.w, optionValue_mapSize_y: s.h,
             optionValue_staircasing: s.stairs ? 1 : 0, // OFF or CLASSIC
             optionValue_whereSupportBlocks: SUPPORT_MODE,
-            optionValue_transparency: false, optionValue_transparencyTolerance: 128,
+            optionValue_transparency: true, optionValue_transparencyTolerance: 128, // transparent picture areas get no block (owner 2026-11-29)
             optionValue_betterColour: s.better, optionValue_dithering: s.dither,
         } });
     }
-    const SUPPORT_MODE = 2; // MapartCraft's default: all, optimised
+    const SUPPORT_MODE = 0; // none: the map art district has its own supports (owner 2026-11-25), and transparent gaps have nothing to hold up
     // the schematic, made by MapartCraft's own NBT worker from the finished preview, then gzipped like a .nbt file
     function schematic() {
         return new Promise((ok, no) => {
-            const w = new Worker('nbt-worker.js?v=1'), s = result.s;
+            const w = new Worker('nbt-worker.js?v=2'), s = result.s;
             w.onmessage = e => { if (e.data.head === 'NBT_ARRAY') { w.terminate(); ok(e.data.body.NBT_Array); } };
             w.onerror = () => { w.terminate(); no(Error("The schematic couldn't be made in this browser.")); };
             w.postMessage({ head: 'CREATE_NBT_JOINED', body: {
