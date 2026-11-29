@@ -3,7 +3,7 @@
 (function () {
     'use strict';
     const $ = id => document.getElementById(id);
-    // owner's prices (2026-11-24): 64 diamonds per map for flat carpet; better colour ×1.5 and staircase ×2, multiplied
+    // owner's prices (2026-11-24): 64 diamonds per map for flat concrete (carpet until 2026-11-29); better colour ×1.5 and staircase ×2, multiplied
     const PRICE = { perMap: 64, better: 1.5, stairs: 2 };
     // MapartCraft's "Block to add" for the schematic. "..." isn't a block, so the NBT leaves support blocks out (owner, 2026-11-25)
     const SUPPORT_BLOCK = '...';
@@ -253,8 +253,8 @@
 
     // ---------- start ----------
     go(0);
-    $('blocks-hint').textContent = 'Carpet uses the 16 carpets. Better colour uses full blocks such as concrete, terracotta and planks, and costs 50% more.';
-    fetch('colours.json?v=2').then(r => r.json()).then(d => {
+    $('blocks-hint').textContent = 'Concrete uses the 16 concrete colours. Better colour adds terracotta, planks and other full blocks for more shades, and costs 50% more.';
+    fetch('colours.json?v=3').then(r => r.json()).then(d => {
         DATA = d;
         // the worker's colour table: tones, and for each block whether it needs a block under it
         CJ = {};

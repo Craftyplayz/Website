@@ -44,14 +44,16 @@ for (const [id, set] of Object.entries(colours)) {
 
 // a palette = { colourSetId: presetIndex } using only blocks that exist in 1.20
 const palette = list => Object.fromEntries(list.filter(([s, i]) => sets[s] && sets[s].blocks[i]).map(([s, i]) => [s, i]));
+// concrete mode (owner 2026-11-29, replaced carpet): the 16 dye colour sets, each set's concrete block
 const carpets = presets.find(p => p.localeKey === 'BLOCK-SELECTION/PRESETS/CARPETS').blocks;
+const concrete = carpets.map(([s]) => [s, +Object.entries(sets[s] ? sets[s].blocks : {}).find(([, b]) => / Concrete$/.test(b.name) && !/Powder/.test(b.name))?.[0]]);
 const out = {
     source: 'MapartCraft by rebane2001 (GPL-3.0), https://github.com/rebane2001/mapartcraft',
     version: VERSION,
-    palettes: { carpet: palette(carpets), better: palette(decode(BETTER)) },
+    palettes: { concrete: palette(concrete), better: palette(decode(BETTER)) },
     // passed to MapartCraft's worker as-is
     worker: Object.fromEntries(['mapModes', 'whereSupportBlocksModes', 'ditherMethods'].map(n => [n, JSON.parse(fs.readFileSync(path.join(src, n + '.json'), 'utf8'))])),
     sets,
 };
 fs.writeFileSync(path.join(__dirname, '../../shop/mapart/colours.json'), JSON.stringify(out));
-console.log(`${Object.keys(sets).length} colour sets; carpet ${Object.keys(out.palettes.carpet).length} colours, better ${Object.keys(out.palettes.better).length} colours`);
+console.log(`${Object.keys(sets).length} colour sets; concrete ${Object.keys(out.palettes.concrete).length} colours, better ${Object.keys(out.palettes.better).length} colours`);

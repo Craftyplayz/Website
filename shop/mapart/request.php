@@ -62,7 +62,7 @@ $items = array_sum(array_column($mats, 1));
 
 // the Discord message
 $e = function ($s) { return str_replace(['@', '`', '*', '_', '~', '|', '>'], ['@​', "'", '\*', '\_', '\~', '\|', '\>'], $s); }; // no pings or formatting from player text
-$style = [($better ? 'Better colour' : 'Carpet'), ($stairs ? 'Staircase' : 'Flat'), 'Dithering: ' . $clean($q['dither'] ?? '', 30), 'Better colour matching: ' . (!empty($q['betterMatching']) ? 'on' : 'off'), 'Crop: ' . $clean($q['crop'] ?? '', 10)];
+$style = [($better ? 'Better colour' : 'Concrete'), ($stairs ? 'Staircase' : 'Flat'), 'Dithering: ' . $clean($q['dither'] ?? '', 30), 'Better colour matching: ' . (!empty($q['betterMatching']) ? 'on' : 'off'), 'Crop: ' . $clean($q['crop'] ?? '', 10)];
 if (!empty($q['manual']) && is_array($q['manual'])) $style[] = 'Manual crop: zoom ' . (int)$q['manual'][0] / 10 . '×, ' . (int)$q['manual'][1] . '% across, ' . (int)$q['manual'][2] . '% down';
 if (!empty($q['preprocessing']) && is_array($q['preprocessing'])) $style[] = 'Brightness ' . (int)$q['preprocessing'][0] . '%, contrast ' . (int)$q['preprocessing'][1] . '%, saturation ' . (int)$q['preprocessing'][2] . '%';
 
