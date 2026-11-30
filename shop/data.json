@@ -446,6 +446,13 @@
       "section": "Light"
     },
     {
+      "id": "lantern",
+      "name": "Lantern",
+      "price": "2 diamonds per stack",
+      "floor": "Wood and light",
+      "section": "Light"
+    },
+    {
       "id": "redstone_block",
       "name": "Block of Redstone",
       "price": "1 diamond per 16",
@@ -982,315 +989,294 @@
     {
       "id": "waxed_copper_block",
       "name": "Waxed Block of Copper",
-      "price": "Price coming soon",
+      "price": "5 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_cut_copper",
       "name": "Waxed Cut Copper",
-      "price": "Price coming soon",
+      "price": "5 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_cut_copper_stairs",
       "name": "Waxed Cut Copper Stairs",
-      "price": "Price coming soon",
+      "price": "7 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_cut_copper_slab",
       "name": "Waxed Cut Copper Slab",
-      "price": "Price coming soon",
+      "price": "3 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_chiseled_copper",
       "name": "Waxed Chiseled Copper",
-      "price": "Price coming soon",
+      "price": "5 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_grate",
       "name": "Waxed Copper Grate",
-      "price": "Price coming soon",
+      "price": "5 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_bulb",
       "name": "Waxed Copper Bulb",
-      "price": "Price coming soon",
+      "price": "5 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_door",
       "name": "Waxed Copper Door",
-      "price": "Price coming soon",
+      "price": "3 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_trapdoor",
       "name": "Waxed Copper Trapdoor",
-      "price": "Price coming soon",
+      "price": "5 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_bars",
       "name": "Waxed Copper Bars",
-      "price": "Price coming soon",
+      "price": "3 diamonds per 2 stacks",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_chain",
       "name": "Waxed Copper Chain",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_lantern",
       "name": "Waxed Copper Lantern",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "waxed_copper_chest",
       "name": "Waxed Copper Chest",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Waxed copper"
-    },
-    {
-      "id": "waxed_copper_golem_statue",
-      "name": "Waxed Copper Golem Statue",
-      "price": "Price coming soon",
+      "price": "3 diamonds per stack",
       "floor": "Copper",
       "section": "Waxed copper"
     },
     {
       "id": "copper_block",
       "name": "Block of Copper",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "cut_copper",
       "name": "Cut Copper",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "cut_copper_stairs",
       "name": "Cut Copper Stairs",
-      "price": "Price coming soon",
+      "price": "3 diamonds per 32",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "cut_copper_slab",
       "name": "Cut Copper Slab",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "chiseled_copper",
       "name": "Chiseled Copper",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_grate",
       "name": "Copper Grate",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_bulb",
       "name": "Copper Bulb",
-      "price": "Price coming soon",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_door",
       "name": "Copper Door",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_trapdoor",
       "name": "Copper Trapdoor",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_bars",
       "name": "Copper Bars",
-      "price": "Price coming soon",
+      "price": "1 diamond per 2 stacks",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_chain",
       "name": "Copper Chain",
-      "price": "Price coming soon",
+      "price": "1 diamond per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_lantern",
       "name": "Copper Lantern",
-      "price": "Price coming soon",
+      "price": "1 diamond per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_chest",
       "name": "Copper Chest",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Copper"
-    },
-    {
-      "id": "copper_golem_statue",
-      "name": "Copper Golem Statue",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "oxidized_copper",
       "name": "Oxidized Copper",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_cut_copper",
       "name": "Oxidized Cut Copper",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_cut_copper_stairs",
       "name": "Oxidized Cut Copper Stairs",
-      "price": "Price coming soon",
+      "price": "3 diamonds per 32",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_cut_copper_slab",
       "name": "Oxidized Cut Copper Slab",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_chiseled_copper",
       "name": "Oxidized Chiseled Copper",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_grate",
       "name": "Oxidized Copper Grate",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_bulb",
       "name": "Oxidized Copper Bulb",
-      "price": "Price coming soon",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_door",
       "name": "Oxidized Copper Door",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_trapdoor",
       "name": "Oxidized Copper Trapdoor",
-      "price": "Price coming soon",
+      "price": "2 diamonds per 32",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_bars",
       "name": "Oxidized Copper Bars",
-      "price": "Price coming soon",
+      "price": "1 diamond per 2 stacks",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_chain",
       "name": "Oxidized Copper Chain",
-      "price": "Price coming soon",
+      "price": "1 diamond per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_lantern",
       "name": "Oxidized Copper Lantern",
-      "price": "Price coming soon",
+      "price": "1 diamond per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_chest",
       "name": "Oxidized Copper Chest",
-      "price": "Price coming soon",
-      "floor": "Copper",
-      "section": "Oxidised copper"
-    },
-    {
-      "id": "oxidized_copper_golem_statue",
-      "name": "Oxidized Copper Golem Statue",
-      "price": "Price coming soon",
+      "price": "2 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "copper_torch",
       "name": "Copper Torch",
-      "price": "Price coming soon",
+      "price": "1 diamond per stack",
       "floor": "Copper",
       "section": "Torches, ingots and wax"
     },
     {
       "id": "copper_ingot",
       "name": "Copper Ingot",
-      "price": "Price coming soon",
+      "price": "1 diamond per stack",
       "floor": "Copper",
       "section": "Torches, ingots and wax"
     },
     {
       "id": "honeycomb",
       "name": "Honeycomb (wax)",
-      "price": "Price coming soon",
+      "price": "1 diamond per stack",
       "floor": "Copper",
       "section": "Torches, ingots and wax"
     },
