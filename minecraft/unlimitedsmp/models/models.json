@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27",
+  "updated": "2026-11-30",
   "resource_pack": "https://assets.craftyplayz.com/minecraft/Dravengrad.respack",
   "categories": [
     "Armor",
@@ -399,6 +399,32 @@
       "back_texture_png": null,
       "give_command": "/minecraft:give @p carved_pumpkin[custom_name=\"Crow\"] 1",
       "credit": "Model from the Vintage Story mod Crow Bros by Ogdred"
+    },
+    {
+      "name": "Plague Beast",
+      "rename_to": "Plague Beast",
+      "rename_item": "carved_pumpkin",
+      "category": "Rat",
+      "image": "assets/plague_beast.jpg",
+      "texture_png": "plague_beast.png",
+      "is_3d": true,
+      "model_3d": "assets/plague_beast.glb",
+      "texture": null,
+      "description": "Giant plague-ridden rat with glowing eyes, from the Rats mod. Wear it to become a 3-block-tall beast.",
+      "how_to_get": "Rename a carved pumpkin to \"Plague Beast\" in an anvil (exact spelling and capitals).",
+      "stacking": "Copies with the same name stack. Add 1 to 3 spaces to the end of the name to keep a copy separate.",
+      "behaviour": {
+        "in_hand": "Small 3D model, shrunk in first person so it does not block your view.",
+        "other_players": "Everyone sees the same 3D model.",
+        "on_ground": "Small 3D model when dropped.",
+        "inventory": "3D icon.",
+        "item_frame": "Put the frame on the floor: the beast stands on it. On a wall frame it sticks straight out. Its name tag is hidden in the frame. Taken back out, it keeps its model but no longer stacks with freshly renamed copies.",
+        "head_and_armor_stand": "Worn on a head, the server turns the wearer into the animated 3-block-tall beast (it walks, idles and bites when they swing). Renamed copies give the orange pumpkin view overlay; given copies do not.",
+        "placed_as_block": "Placing it puts down a normal carved pumpkin. Breaking that gives back a plain carved pumpkin: the name and model are lost."
+      },
+      "back_texture_png": null,
+      "give_command": "/minecraft:give @p carved_pumpkin[custom_name=\"Plague Beast\"] 1",
+      "credit": "Plague Beast model from the Rats mod by Alexthe666 (LGPL-3.0)"
     },
     {
       "name": "Ace of Hearts",
