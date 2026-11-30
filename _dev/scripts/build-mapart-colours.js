@@ -43,6 +43,8 @@ for (const [id, set] of Object.entries(colours)) {
 }
 
 // a palette = { colourSetId: presetIndex } using only blocks that exist in 1.20
+// owner 2026-11-30: the better palette uses unwaxed Oxidized Copper (same map colour as waxed); MapartCraft only lists waxed
+if (sets[54] && sets[54].blocks[1]) sets[54].blocks[1] = { ...sets[54].blocks[1], name: 'Oxidized Copper', nbt: 'oxidized_copper' };
 const palette = list => Object.fromEntries(list.filter(([s, i]) => sets[s] && sets[s].blocks[i]).map(([s, i]) => [s, i]));
 // concrete mode (owner 2026-11-29, replaced carpet): the 16 dye colour sets, each set's concrete block
 const carpets = presets.find(p => p.localeKey === 'BLOCK-SELECTION/PRESETS/CARPETS').blocks;

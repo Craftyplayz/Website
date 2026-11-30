@@ -263,7 +263,7 @@
     // ---------- start ----------
     go(0);
     $('blocks-hint').textContent = 'Concrete uses the 16 concrete colours. Better colour adds terracotta, planks and other full blocks for more shades, and costs 50% more.';
-    fetch('colours.json?v=3').then(r => r.json()).then(d => {
+    fetch('colours.json?v=4').then(r => r.json()).then(d => {
         DATA = d;
         // the worker's colour table: tones, and for each block whether it needs a block under it
         CJ = {};
