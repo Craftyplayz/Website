@@ -12,6 +12,7 @@ $sections = [
     'scripts' => 'Small test scripts',
     'gifs' => 'Meme GIF maker',
     'discord/crafty' => 'Discord recap',
+    'google/crafty' => 'Google recap',
     'minecraft/farms' => 'Tick off farms built',
     'minecraft/collection' => 'Tick off collected items',
     'dnd' => 'D&D sheet backups',

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Google Recap</title>
+<style>
+:root{--bg:#0f1020;--panel:#1a1b2e;--fg:#f4f4fb;--mut:#a3a6c4;--acc:#4f8cff;--s1:#4f8cff;--s2:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{position:sticky;top:0;padding:8px 12px;background:#0b0c18;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;z-index:5}
+.brand{font-weight:900;letter-spacing:.02em;background:linear-gradient(90deg,#4f8cff,#3ddc97,#ffd24f,#ff5f5f);-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:auto}
+.chips,.mchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.chips{flex-basis:100%}
+.mchips{flex-wrap:wrap;margin:8px 0}
+.chips button,.mchips button{flex:none;border:0;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600;background:#1d1e33;color:var(--mut)}
+.chips button[aria-pressed=true],.mchips button[aria-pressed=true]{background:var(--acc);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+h1{margin:4px 0 8px;font-size:26px}
+h2{margin:28px 0 8px;font-size:21px}
+h3{margin:0 0 8px;font-size:15px}
+.notes p{margin:4px 0;font-size:13px;color:#ffd479}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 12px}
+.tile{background:linear-gradient(135deg,#25274a,#1a1b2e);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.tile span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.tile b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+.tile em{font-style:normal;font-size:12px;color:var(--mut)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.panel{background:var(--panel);border-radius:12px;padding:14px;min-width:0}
+.panel.wide{grid-column:1/-1}
+.nd{color:var(--mut);font-style:italic;margin:4px 0}
+.cap{font-size:13px;color:var(--mut);margin:6px 0 0}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.r{display:flex;gap:8px;align-items:baseline;font-weight:600}
+.r b{width:1.4em;opacity:.7;font-size:13px}
+.r span{flex:1;min-width:0;overflow-wrap:anywhere}
+.r em{font-style:normal;font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:3px;background:#2c2e50;margin-top:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--s1);border-radius:3px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.bar{fill:var(--s1)}.bar.sel{fill:var(--s2)}
+.lbl{fill:currentColor;opacity:.75;font-size:10px}
+.hit{fill:transparent;cursor:pointer}.hit:hover{fill:rgba(255,255,255,.12)}
+.heat{max-width:640px;display:grid;grid-template-columns:2.4em repeat(24,1fr);gap:2px;align-items:center;font-size:10px}
+.heat i{aspect-ratio:1;border-radius:2px;background:var(--s1);opacity:var(--a)}
+.heat span{white-space:nowrap;opacity:.8}
+.foot{margin-top:24px;font-size:12px;color:var(--mut)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#000;color:#fff;font-size:13px;padding:5px 9px;border-radius:8px;max-width:260px}
+#tip[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">RECAP ✦ Google</span>
+  <div class="chips" id="years" role="group" aria-label="Year"></div>
+</header>
+<main id="main"></main>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script>
+"use strict";
+(function(){
+const $=id=>document.getElementById(id);
+const R=window.RECAP;
+if(!R||!R.periods){$('main').innerHTML='<p style="font-size:18px">No recap here yet — the stats haven’t been uploaded. Check back soon.</p>';return}
+const YEARS=R.years,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;');
+const fmt=n=>Math.round(n||0).toLocaleString('en-GB');
+const dec=n=>(n||0)>=100?fmt(n):(Math.round((n||0)*10)/10).toLocaleString('en-GB');
+const SYM={GBP:'£',USD:'$',EUR:'€'};
+const money=c=>n=>(SYM[c]||c+' ')+(n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ALL=R.periods.all.n;
+
+// one block per Google product; a block, tile or list with nothing in it all time is left out
+// tiles: [metric, label, unit, format]; tops: [list, title, unit, format]
+const spend=Object.keys(ALL).filter(k=>k.startsWith('spend_')).map(k=>[k,'Spent '+k.slice(6),'',money(k.slice(6))]);
+const BLOCKS=[
+  {t:'YouTube',tiles:[['yt_watched','Videos watched','videos'],['ytm_plays','Music plays','songs'],['yt_searches','Searches','searches'],['yt_subs','Subscriptions','channels (now)']],
+   chart:['yt_watched','videos'],heat:'yt_watched',
+   tops:[['yt_channel','Top channels','videos'],['yt_video','Most watched videos','times'],['ytm_artist','Top artists','plays'],['ytm_song','Top songs','plays'],['yt_search','Top searches','times']]},
+  {t:'Chrome',tiles:[['web_visits','Pages visited','visits']],chart:['web_visits','visits'],heat:'web_visits',tops:[['site','Top sites','visits']]},
+  {t:'Maps and places',tiles:[['map_visits','Place visits','stops'],['map_hours','Time at places','hours',dec],['map_km','Travelled','km',dec],['map_searches','Maps searches','searches'],['map_saved','Saved places','(now)'],['map_reviews','Reviews','(now)']],
+   chart:['map_km','km',dec],
+   tops:[['place','Most visited','visits'],['place_h','Most time spent','h',dec],['travel','How you travelled','km',dec],['map_search','Maps searches','times']]},
+  {t:'Photos',tiles:[['photos','Photos','taken'],['videos','Videos','taken'],['album_items','In albums','items']],chart:['photos','photos'],heat:'photos',
+   tops:[['photo_spot','Photo spots (~1 km)','photos'],['album','Albums','items']]},
+  {t:'Drive',tiles:[['drive_files','Files','last changed'],['drive_mb','Size','MB',dec]],chart:['drive_files','files'],
+   tops:[['drive_kind','File types','files'],['drive_kind_mb','Space by type','MB',dec]]},
+  {t:'Google Play',tiles:[['play_events','Game activity','events'],['play_installs','Apps installed','installs'],['pgs_games','Games with saves','games']],chart:['play_events','events'],
+   tops:[['game','Games','events'],['app','Installed apps',''],['pgs_game','Games with save data','']]},
+  {t:'Wallet',tiles:[['payments','Payments','made'],...spend],chart:['payments','payments'],heat:'payments',
+   tops:[['spend_where','Where the money went','',spend.length===1?spend[0][3]:dec],['pay_where','Most payments to','times']]}
+];
+
+const key=(y,m)=>y==='all'?'all':m<0?String(y):y+'-'+String(m+1).padStart(2,'0');
+const per=(y,m)=>R.periods[key(y,m)]||{n:{},top:{},heat:{}};
+const series=(y,k)=>y==='all'?YEARS.map(yy=>per(yy,-1).n[k]||0):MN.map((_,i)=>per(y,i).n[k]||0);
+
+function rows(items,f,unit){
+  const mx=Math.max(1,...items.map(i=>+i[1]||0));
+  return '<ul class="list">'+items.map((it,i)=>{const v=f(it[1])+(unit?' '+unit:'');return `<li data-tip="${esc(it[0])}: ${esc(v)}"><div class="r"><b>${i+1}</b><span>${esc(it[0])}</span><em>${esc(v)}</em></div><div class="meter"><i style="width:${Math.max(3,(+it[1]||0)/mx*100)}%"></i></div></li>`}).join('')+'</ul>';
+}
+function bars(y,k,unit,f,sel){
+  const vals=series(y,k),W=320,H=140,pb=18,pt=6,n=vals.length,bw=W/n,mx=Math.max(1,...vals);
+  const lb=y==='all'?YEARS.map(v=>"'"+String(v).slice(2)):MN,fl=y==='all'?YEARS:MF;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(k)} per ${y==='all'?'year':'month'}">`;
+  vals.forEach((v,i)=>{
+    const x=i*bw,h=v?Math.max(2,(H-pb-pt)*v/mx):0;
+    s+=`<rect class="bar${sel===i?' sel':''}" x="${x+bw*.15}" y="${H-pb-h}" width="${bw*.7}" height="${h}" rx="3"/><text class="lbl" x="${x+bw/2}" y="${H-4}" text-anchor="middle">${lb[i]}</text><rect class="hit" data-m="${i}" data-tip="${esc(fl[i]+': '+f(v)+' '+unit)}" x="${x}" y="0" width="${bw}" height="${H}"/>`;
+  });
+  return s+'</svg>';
+}
+function heat(H,what){
+  if(!H)return '<p class="nd">no data</p>';
+  let mx=0,pk=0;
+  for(let d=0;d<7;d++)for(let h=0;h<24;h++)if(H[d][h]>mx){mx=H[d][h];pk=d*24+h}
+  let s='<div class="heat"><span></span>'+[...Array(24).keys()].map(h=>`<span>${h%6===0?h:''}</span>`).join('');
+  for(let d=0;d<7;d++){s+=`<span>${DAYS[d]}</span>`;for(let h=0;h<24;h++)s+=`<i style="--a:${Math.max(.08,H[d][h]/mx).toFixed(2)}" data-tip="${DAYS[d]} ${h}:00 · ${fmt(H[d][h])} ${what}"></i>`}
+  return s+`</div><p class="cap">Busiest: ${DAYS[Math.floor(pk/24)]} at ${pk%24}:00 (UK time)</p>`;
+}
+
+const S={y:YEARS[YEARS.length-1]||'all',m:-1};
+function render(){
+  document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.y===String(S.y))));
+  const y=S.y,m=S.m,p=per(y,m),yr=y==='all';
+  let h=`<h1>${yr?'All time':m<0?y:MF[m]+' '+y}</h1>`;
+  h+=yr?'<p class="cap">Click a year bar to open that year.</p>':`<div class="mchips" role="group" aria-label="Month">${['Whole year',...MN].map((n,i)=>`<button data-mc="${i-1}" aria-pressed="${m===i-1}">${n}</button>`).join('')}</div>`;
+  if(R.warn&&R.warn.length)h+=`<div class="notes">${R.warn.map(w=>`<p>⚠ ${esc(w)}</p>`).join('')}</div>`;
+  BLOCKS.forEach(b=>{
+    const tiles=b.tiles.filter(t=>ALL[t[0]]);
+    if(!tiles.length)return;
+    const f=b.chart[2]||fmt;
+    h+=`<h2>${b.t}</h2><div class="tiles">${tiles.map(([k,l,u,tf])=>`<div class="tile"><span>${l}</span><b>${(tf||fmt)(p.n[k])}</b><em>${u}</em></div>`).join('')}</div><div class="pgrid">`;
+    h+=`<section class="panel"><h3>${tiles.find(t=>t[0]===b.chart[0])?.[1]||b.chart[1]} per ${yr?'year':'month'}</h3>${bars(y,b.chart[0],b.chart[1],f,yr?-1:m)}</section>`;
+    b.tops.filter(t=>(R.periods.all.top[t[0]]||[]).length).forEach(([k,l,u,tf])=>{
+      const l2=(p.top[k]||[]).slice(0,5);
+      h+=`<section class="panel"><h3>${l}</h3>${l2.length?rows(l2,tf||fmt,u):'<p class="nd">nothing this time</p>'}</section>`;
+    });
+    if(b.heat&&ALL[b.heat])h+=`<section class="panel wide"><h3>Busiest hour × weekday</h3>${heat(p.heat[b.heat],b.chart[1])}</section>`;
+    h+='</div>';
+  });
+  h+=`<p class="foot">Built from a Google Takeout export. Times are UK local. Data runs to ${esc(R.last_day||'?')}. Undated things (subscriptions, saved places) only count in All time. Generated ${esc(R.generated)}.</p>`;
+  const sc=scrollY;$('main').innerHTML=h;scrollTo(0,sc);
+}
+$('years').innerHTML=['all',...YEARS].map(y=>`<button data-y="${y}" aria-pressed="false">${y==='all'?'All time':y}</button>`).join('');
+$('years').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.y=b.dataset.y==='all'?'all':+b.dataset.y;S.m=-1;render()}});
+$('main').addEventListener('click',e=>{
+  const c=e.target.closest('[data-mc]');if(c){S.m=+c.dataset.mc;render();return}
+  const t=e.target.closest('[data-m]');if(!t)return;const i=+t.dataset.m;
+  if(S.y==='all'){S.y=YEARS[i];S.m=-1}else S.m=S.m===i?-1:i;
+  render();
+});
+const tip=$('tip');
+function showTip(e){
+  const t=e.target.closest&&e.target.closest('[data-tip]');
+  if(!t){tip.hidden=true;return}
+  tip.textContent=t.dataset.tip;tip.hidden=false;
+  tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12))+'px';
+  tip.style.top=Math.min(innerHeight-tip.offsetHeight-4,e.clientY+16)+'px';
+}
+document.addEventListener('mousemove',showTip);
+render();
+})();
+</script>
+</body>
+</html>
