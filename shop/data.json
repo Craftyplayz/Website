@@ -1080,21 +1080,21 @@
     {
       "id": "copper_block",
       "name": "Block of Copper",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "cut_copper",
       "name": "Cut Copper",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "cut_copper_stairs",
       "name": "Cut Copper Stairs",
-      "price": "3 diamonds per 32",
+      "price": "6 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
@@ -1108,14 +1108,14 @@
     {
       "id": "chiseled_copper",
       "name": "Chiseled Copper",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
     {
       "id": "copper_grate",
       "name": "Copper Grate",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
@@ -1136,7 +1136,7 @@
     {
       "id": "copper_trapdoor",
       "name": "Copper Trapdoor",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Copper"
     },
@@ -1171,21 +1171,21 @@
     {
       "id": "oxidized_copper",
       "name": "Oxidized Copper",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_cut_copper",
       "name": "Oxidized Cut Copper",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_cut_copper_stairs",
       "name": "Oxidized Cut Copper Stairs",
-      "price": "3 diamonds per 32",
+      "price": "6 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
@@ -1199,14 +1199,14 @@
     {
       "id": "oxidized_chiseled_copper",
       "name": "Oxidized Chiseled Copper",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
     {
       "id": "oxidized_copper_grate",
       "name": "Oxidized Copper Grate",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
@@ -1227,7 +1227,7 @@
     {
       "id": "oxidized_copper_trapdoor",
       "name": "Oxidized Copper Trapdoor",
-      "price": "2 diamonds per 32",
+      "price": "4 diamonds per stack",
       "floor": "Copper",
       "section": "Oxidised copper"
     },
