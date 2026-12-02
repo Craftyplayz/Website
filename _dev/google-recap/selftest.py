@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
     R = json.loads(open(out, encoding='utf-8').read()[len('window.RECAP='):-2])
 
 a, y24, n = R['periods']['all'], R['periods']['2024'], R['periods']['all']['n']
+assert n['yt_video_hours'] == 0.33 and R['yt_span'] == ['2024-07-01', '2025-01-02'], (n, R.get('yt_span'))  # 2 deleted-length videos x 10 min
 assert n['yt_watched'] == 2 and n['ytm_plays'] == 1 and n['yt_searches'] == 1 and n['yt_subs'] == 2, n  # ad skipped
 assert a['top']['yt_channel'] == [['Cats', 2]] and a['top']['ytm_artist'] == [['Band', 1]]
 assert R['periods']['2024-07']['heat']['yt_watched'][0][12] == 1  # Mon 1 Jul 2024 11:30 UTC = 12:30 BST

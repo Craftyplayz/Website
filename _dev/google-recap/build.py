@@ -125,19 +125,22 @@ def site(u):
 
 # ---------- products ----------
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, 'cache', 'videos.json')  # gitignored: video id -> 1 Short, 0 not, -1 gone; saves ~1000 API calls per rebuild
+CACHE = os.path.join(HERE, 'cache', 'videos.json')  # gitignored: video id -> [1 Short / 0 not, length s], or -1 gone; saves ~1000 API calls per rebuild
 
-def is_short(duration, w, h):
-    """A Short is vertical or square and at most 3 minutes (Takeout doesn't say; the Data API's player size does). P0D = live stream."""
+def secs_of(duration):  # ISO 8601 'PT1M43S' -> 103; live streams are 'P0D' -> 0
     m = re.fullmatch(r'P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', duration or '')
-    secs = sum(int(x or 0) * k for x, k in zip(m.groups(), (86400, 3600, 60, 1))) if m else 0
+    return sum(int(x or 0) * k for x, k in zip(m.groups(), (86400, 3600, 60, 1))) if m else 0
+
+def is_short(secs, w, h):
+    """A Short is vertical or square and at most 3 minutes (Takeout doesn't say; the Data API's player size does)."""
     return 0 < secs <= 180 and int(h or 0) >= int(w or 1)
 
-assert is_short('PT1M43S', 400, 400) and is_short('PT5S', 400, 711) and not is_short('PT5M56S', 400, 711) and not is_short('PT1M14S', 400, 225) and not is_short('P0D', 400, 711)
+assert secs_of('PT1M43S') == 103 and secs_of('PT1H2S') == 3602 and secs_of('P0D') == 0
+assert is_short(103, 400, 400) and is_short(5, 400, 711) and not is_short(356, 400, 711) and not is_short(74, 400, 225) and not is_short(0, 400, 711)
 
-def find_shorts(ids):
-    """Which of these video ids are Shorts, via YouTube Data API videos.list (50 ids per call, 1 quota unit each)."""
-    cache = load(CACHE) or {}
+def video_info(ids):
+    """id -> [1 if Short else 0, length in seconds] via YouTube Data API videos.list (50 ids per call, 1 quota unit each). Gone videos: -1; failed lookups: missing."""
+    cache = {k: v for k, v in (load(CACHE) or {}).items() if v == -1 or isinstance(v, list)}  # the first cache held only 0/1: those get looked up again
     todo = sorted(i for i in ids if i not in cache)
     try:
         key = re.search(r"\$youtubekey\s*=\s*['\"]([^'\"]+)", open(os.path.join(HERE, '..', '..', 'php', 'config.php')).read())[1]
@@ -149,7 +152,10 @@ def find_shorts(ids):
     def fetch(batch):
         url = 'https://www.googleapis.com/youtube/v3/videos?part=contentDetails,player&maxWidth=400&id=' + ','.join(batch) + '&key=' + key
         with urllib.request.urlopen(url, timeout=30) as r:
-            got = {v['id']: int(is_short(v['contentDetails'].get('duration'), v['player'].get('embedWidth'), v['player'].get('embedHeight'))) for v in json.load(r).get('items', [])}
+            got = {}
+            for v in json.load(r).get('items', []):
+                sec = secs_of(v['contentDetails'].get('duration'))
+                got[v['id']] = [int(is_short(sec, v['player'].get('embedWidth'), v['player'].get('embedHeight'))), sec]
         return {i: got.get(i, -1) for i in batch}
     if todo:
         print(f'  checking {len(todo)} videos for Shorts...', flush=True)
@@ -165,7 +171,32 @@ def find_shorts(ids):
         os.makedirs(os.path.dirname(CACHE), exist_ok=True)
         with open(CACHE, 'w', encoding='utf-8') as f:
             json.dump(cache, f, separators=(',', ':'))
-    return {i for i in ids if cache.get(i) == 1}
+    return {i: cache[i] for i in ids if i in cache}
+
+UNKNOWN_LEN = 600  # deleted video, length unknown: count at most 10 min
+LIVE_LEN = 4 * 3600  # live streams report no length
+
+def estimate(watches, info):
+    """Seconds watched per entry: each video runs until the next one starts, but no longer than its own length. watches: sorted (t, id, short)."""
+    out = []
+    for (t, i, short), nxt in zip(watches, watches[1:] + [None]):
+        gap = (nxt[0] - t).total_seconds() if nxt else float('inf')
+        v = info.get(i)
+        out.append(min(gap, (v[1] or LIVE_LEN) if isinstance(v, list) else UNKNOWN_LEN))
+    return out
+
+_t0 = dt.datetime(2026, 1, 1, 20)
+assert estimate([(_t0, 'a', 0), (_t0 + dt.timedelta(minutes=4), 'b', 1), (_t0 + dt.timedelta(hours=3), 'c', 0)],
+                {'a': [0, 600], 'b': [1, 30], 'c': -1}) == [240, 30, UNKNOWN_LEN]  # cut short by the next video / full Short / gone video
+
+def watch_time(watches, info):
+    watches.sort(key=lambda w: w[0])
+    for (t, _, short), secs in zip(watches, estimate(watches, info)):
+        hit(t, 'yt_short_hours' if short else 'yt_video_hours', secs / 3600)
+    if watches:
+        YT_SPAN[:] = [watches[0][0].date().isoformat(), watches[-1][0].date().isoformat()]
+
+YT_SPAN = []  # first and last day of the watch history, so the page can divide by days covered
 
 def youtube():
     yt = os.path.join(T, 'YouTube and YouTube Music')
@@ -177,7 +208,8 @@ def youtube():
         rows = activity('YouTube')
     rows = [e for e in rows if not any(d.get('name') == 'From Google Ads' for d in e.get('details', []))]
     vid_id = lambda e: (re.search(r'[?&]v=([\w-]{11})', e.get('titleUrl') or '') or [None, None])[1]
-    shorts = find_shorts({vid_id(e) for e in rows if e.get('title', '').startswith('Watched ') and e.get('header') != 'YouTube Music'} - {None})
+    info = video_info({vid_id(e) for e in rows if e.get('title', '').startswith('Watched ') and e.get('header') != 'YouTube Music'} - {None})
+    watches = []
     for e in rows:
         title, t = e.get('title', ''), iso(e['time'])
         ch = (e.get('subtitles') or [{}])[0].get('name')
@@ -185,12 +217,16 @@ def youtube():
             vid = title[8:] if e.get('titleUrl') and not title[8:].startswith('http') else None  # removed/private videos have no usable name
             if e.get('header') == 'YouTube Music':
                 hit(t, 'ytm_plays', heat=True, ytm_artist=ch and ch.removesuffix(' - Topic'), ytm_song=vid)
-            elif vid_id(e) in shorts:
-                hit(t, 'yt_shorts', heat=True, yt_short_channel=ch, yt_short=vid)
             else:
-                hit(t, 'yt_watched', heat=True, yt_channel=ch, yt_video=vid)
+                short = isinstance(info.get(vid_id(e)), list) and info[vid_id(e)][0] == 1
+                watches.append((t, vid_id(e), short))
+                if short:
+                    hit(t, 'yt_shorts', heat=True, yt_short_channel=ch, yt_short=vid)
+                else:
+                    hit(t, 'yt_watched', heat=True, yt_channel=ch, yt_video=vid)
         elif title.startswith('Searched for '):
             hit(t, 'yt_searches', yt_search=title[13:].strip().lower())
+    watch_time(watches, info)
     try:
         with open(os.path.join(yt, 'subscriptions', 'subscriptions.csv'), encoding='utf-8-sig') as f:
             hit(None, 'yt_subs', sum(1 for _ in csv.DictReader(f)))
@@ -481,7 +517,7 @@ def main():
     if not years and not P['all']['n']:
         sys.exit(f'Nothing found under {T}: is that the unzipped Takeout folder?')
     recap = {'generated': dt.datetime.now().strftime('%Y-%m-%d %H:%M'), 'tz': 'UK', 'years': years,
-             'last_day': LAST[0].date().isoformat() if LAST[0] else None, 'found': FOUND, 'warn': WARN, 'periods': data}
+             'last_day': LAST[0].date().isoformat() if LAST[0] else None, 'yt_span': YT_SPAN or None, 'found': FOUND, 'warn': WARN, 'periods': data}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('window.RECAP=' + json.dumps(recap, ensure_ascii=False, separators=(',', ':')) + ';\n')

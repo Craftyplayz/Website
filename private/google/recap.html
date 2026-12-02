@@ -75,13 +75,29 @@ const dec=n=>(n||0)>=100?fmt(n):(Math.round((n||0)*10)/10).toLocaleString('en-GB
 const SYM={GBP:'£',USD:'US$',EUR:'€',DOLLARS:'$',AUD:'A$'};
 const money=c=>n=>(SYM[c]||c+' ')+(n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ALL=R.periods.all.n;
+// estimated YouTube time per day: hours / days the period overlaps the watch history
+const hm=min=>{min=Math.round(min||0);return min>=60?Math.floor(min/60)+' h '+(min%60)+' min':min+' min'};
+function ytDays(y,m){
+  const S=R.yt_span;if(!S)return 0;
+  const a=y==='all'?S[0]:m<0?y+'-01-01':key(y,m)+'-01';
+  const b=y==='all'?S[1]:m<0?y+'-12-31':new Date(Date.UTC(y,m+1,0)).toISOString().slice(0,10);
+  const lo=a>S[0]?a:S[0],hi=b<S[1]?b:S[1];
+  return lo>hi?0:(Date.parse(hi)-Date.parse(lo))/864e5+1;
+}
+function derive(p,y,m){
+  const h=(p.n.yt_video_hours||0)+(p.n.yt_short_hours||0),d=ytDays(y,m);
+  if(h)p.n.yt_hours=h;
+  if(h&&d)p.n.yt_per_day=h*60/d;
+  return p;
+}
+derive(R.periods.all,'all',-1);
 const UNDATED=['yt_subs','map_saved','map_reviews','pgs_games','pgs_game'];  // Google gives no date: All time only
 
 // one block per Google product; a block, tile or list with nothing in it all time is left out
 // tiles: [metric, label, unit, format]; tops: [list, title, unit, format]
 const spend=Object.keys(ALL).filter(k=>k.startsWith('spend_')).map(k=>[k,'Spent '+(k==='spend_DOLLARS'?'($)':k.slice(6)),'',money(k.slice(6))]);
 const BLOCKS=[
-  {t:'YouTube',tiles:[['yt_watched','Videos watched','not Shorts'],['yt_shorts','Shorts watched','Shorts'],['ytm_plays','Music plays','songs'],['yt_searches','Searches','searches'],['yt_subs','Subscriptions','channels (now)']],
+  {t:'YouTube',tiles:[['yt_per_day','Watching per day','estimated, all of YouTube',hm],['yt_hours','Time watched','hours, estimated',dec],['yt_watched','Videos watched','not Shorts'],['yt_shorts','Shorts watched','Shorts'],['ytm_plays','Music plays','songs'],['yt_searches','Searches','searches'],['yt_subs','Subscriptions','channels (now)']],
    chart:[['yt_watched','videos']],heat:'yt_watched',
    tops:[['yt_channel','Top channels','videos'],['yt_video','Most watched videos','times'],['yt_short_channel','Top Shorts channels','Shorts'],['yt_short','Most watched Shorts','times'],['ytm_artist','Top artists','plays'],['ytm_song','Top songs','plays'],['yt_search','Top searches','times']]},
   {t:'Chrome',tiles:[['web_visits','Pages visited','visits']],chart:[['web_visits','visits']],heat:'web_visits',tops:[['site','Top sites','visits']]},
@@ -129,7 +145,7 @@ function heat(H,what){
 const S={y:YEARS[YEARS.length-1]||'all',m:-1};
 function render(){
   document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.y===String(S.y))));
-  const y=S.y,m=S.m,p=per(y,m),yr=y==='all';
+  const y=S.y,m=S.m,p=derive(per(y,m),y,m),yr=y==='all';
   let h=`<h1>${yr?'All time':m<0?y:MF[m]+' '+y}</h1>`;
   h+=yr?'<p class="cap">Click a year bar to open that year.</p>':`<div class="mchips" role="group" aria-label="Month">${['Whole year',...MN].map((n,i)=>`<button data-mc="${i-1}" aria-pressed="${m===i-1}">${n}</button>`).join('')}</div>`;
   if(R.warn&&R.warn.length)h+=`<div class="notes">${R.warn.map(w=>`<p>⚠ ${esc(w)}</p>`).join('')}</div>`;
@@ -146,7 +162,7 @@ function render(){
     if(b.heat&&ALL[b.heat])h+=`<section class="panel wide"><h3>Busiest hour × weekday</h3>${heat(p.heat[b.heat],C[1])}</section>`;
     h+='</div>';
   });
-  h+=`<p class="foot">Built from a Google Takeout export. Times are UK local. Data runs to ${esc(R.last_day||'?')}. Undated things (subscriptions, saved places) only count in All time. Generated ${esc(R.generated)}.</p>`;
+  h+=`<p class="foot">Built from a Google Takeout export. Times are UK local. Data runs to ${esc(R.last_day||'?')}. Undated things (subscriptions, saved places) only count in All time. YouTube time is estimated: Google only logs when a video starts, so each one counts until the next started, at most its own length (long videos left to finish count in full). Generated ${esc(R.generated)}.</p>`;
   const sc=scrollY;$('main').innerHTML=h;scrollTo(0,sc);
 }
 $('years').innerHTML=['all',...YEARS].map(y=>`<button data-y="${y}" aria-pressed="false">${y==='all'?'All time':y}</button>`).join('');
