@@ -251,8 +251,7 @@
                 {
                     "title": "Screens",
                     "pages": [
-                        { "title": "Fake Update Screens", "url": "/extras/fake-updates/", "description": "Fake Windows updates and crashes", "keywords": ["prank"] },
-                        { "title": "Windows 10 Screens", "url": "/extras/fake-updates/windows10/", "nav": false, "hub_skip": true },
+                        { "title": "Fake Update Screens", "url": "/extras/fake-updates/", "description": "Fake Windows, Mac and Linux updates and crashes", "keywords": ["prank", "bsod", "blue screen", "kernel panic", "windows 11", "windows 7"] },
                         { "title": "Flashing Colours", "url": "/extras/flashing-colours/", "description": "Epilepsy warning: flashing RGB", "keywords": ["rgb"] },
                         { "title": "Twitch Chat", "url": "/extras/twitch-chat/", "description": "Fullscreen Twitch chat" },
                         { "title": "BRB Screen", "url": "/extras/brb/", "description": "Be right back screen" }

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Update Screen</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="60bfdde6-b1fd-4fd3-b929-b7e14e2191c7"></script>
+<style>
+html, body { margin: 0; height: 100%; }
+body { background: #300a24; color: #eee; font: 15px/1.3 "Ubuntu Mono", Consolas, monospace; overflow: hidden; }
+#log { position: absolute; left: 6px; right: 6px; bottom: 28px; white-space: pre; margin: 0; font: inherit; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 3px 6px; white-space: pre; }
+#bar b { background: #4e9a06; color: #000; font-weight: 400; }
+.g { color: #8ae234; } .b { color: #729fcf; }
+</style>
+</head>
+<body>
+<pre id="log"><span class="g">user@desktop</span>:<span class="b">~</span>$ sudo apt full-upgrade -y
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Calculating upgrade... Done
+417 upgraded, 12 newly installed, 0 to remove and 0 not upgraded.
+Need to get 1,284 MB of archives.
+</pre>
+<div id="bar"><b>Progress: [  0%]</b></div>
+<script>
+// Endless apt log; the bar follows fake.js's "pct" event.
+(() => {
+    const pk = ['apt', 'bash', 'coreutils', 'curl', 'dbus', 'firefox', 'git', 'gnome-shell', 'grub-common', 'libc6', 'libssl3', 'linux-firmware',
+        'linux-image-generic', 'linux-headers-generic', 'mesa-vulkan-drivers', 'nautilus', 'openssl', 'python3', 'python3-minimal', 'snapd',
+        'systemd', 'tzdata', 'vim', 'vim-common', 'xserver-xorg-core', 'libglib2.0-0', 'libgtk-3-0', 'libx11-6', 'udev',
+        'network-manager', 'pipewire', 'libnss3', 'ca-certificates', 'perl-base', 'sudo'];
+    const r = n => Math.floor(Math.random() * n);
+    const ver = () => (1 + r(9)) + '.' + r(20) + '.' + r(10) + '-' + (1 + r(5)) + 'ubuntu' + (1 + r(3));
+    const log = document.getElementById('log'), bar = document.getElementById('bar');
+    let n = 0;
+    const line = () => {
+        const p = pk[r(pk.length)], v = ver(), k = r(10);
+        const s = k < 4 ? 'Get:' + (++n) + ' http://archive.ubuntu.com/ubuntu noble-updates/main amd64 ' + p + ' amd64 ' + v + ' [' + (1 + r(9000)).toLocaleString() + ' kB]'
+            : k < 7 ? 'Preparing to unpack .../' + p + '_' + v + '_amd64.deb ...\nUnpacking ' + p + ':amd64 (' + v + ') over (' + ver() + ') ...'
+            : k < 9 ? 'Setting up ' + p + ':amd64 (' + v + ') ...'
+            : 'Processing triggers for ' + ['man-db', 'libc-bin', 'initramfs-tools'][r(3)] + ' ...';
+        log.append(s + '\n');
+        if (log.childNodes.length > 300) log.firstChild.remove();
+        setTimeout(line, 60 + r(r(10) ? 600 : 4000));
+    };
+    document.addEventListener('pct', e => {
+        const w = 58, f = Math.round(e.detail * w / 100);
+        bar.innerHTML = '<b>Progress: [' + String(e.detail).padStart(3) + '%]</b> [' + '#'.repeat(f) + '.'.repeat(w - f) + ']';
+    });
+    setTimeout(line, 800);
+})();
+</script>
+<script src="/extras/fake-updates/fake.js"></script>
+</body>
+</html>

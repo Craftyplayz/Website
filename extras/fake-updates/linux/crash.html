@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Crash Screen</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="60bfdde6-b1fd-4fd3-b929-b7e14e2191c7"></script>
+<style>
+html, body { margin: 0; height: 100%; }
+body { background: #000; color: #aaa; font: 15px/1.25 Consolas, "Courier New", monospace; overflow: hidden; }
+pre { margin: 0; padding: 4px 6px; white-space: pre-wrap; font: inherit; }
+i { display: inline-block; width: .6em; height: 1em; background: #aaa; vertical-align: text-bottom; animation: c 1s steps(1) infinite; }
+@keyframes c { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<pre>[    3.482917] Freeing unused kernel image (initmem) memory: 4372K
+[    3.483604] Write protecting the kernel read-only data: 38912k
+[    3.491201] Run /sbin/init as init process
+[    3.512866] init[1]: segfault at 7ffd3a9c1ff8 ip 00007f2e1c43a1b5 sp 00007ffd3a9c2000 error 6 in libc.so.6
+[    3.514778] Kernel panic - not syncing: Attempted to kill init! exitcode=0x0000000b
+[    3.514902] CPU: 3 PID: 1 Comm: init Not tainted 6.8.0-49-generic #49-Ubuntu
+[    3.515011] Hardware name: System manufacturer System Product Name, BIOS 3002 02/23/2023
+[    3.515120] Call Trace:
+[    3.515168]  &lt;TASK&gt;
+[    3.515211]  dump_stack_lvl+0x48/0x70
+[    3.515274]  dump_stack+0x10/0x20
+[    3.515329]  panic+0x1b3/0x3a0
+[    3.515381]  do_exit+0x8f9/0xb00
+[    3.515436]  do_group_exit+0x35/0x90
+[    3.515490]  get_signal+0x9a6/0x9e0
+[    3.515544]  arch_do_signal_or_restart+0x39/0x120
+[    3.515611]  irqentry_exit_to_user_mode+0x1ab/0x1f0
+[    3.515677]  irqentry_exit+0x43/0x50
+[    3.515731]  exc_page_fault+0x94/0x1b0
+[    3.515786]  asm_exc_page_fault+0x27/0x30
+[    3.515842] RIP: 0033:0x7f2e1c43a1b5
+[    3.515897] RSP: 002b:00007ffd3a9c2000 EFLAGS: 00010206
+[    3.515961] RAX: 0000000000000000 RBX: 00007ffd3a9c3110 RCX: 0000000000000000
+[    3.516039] RDX: 00007ffd3a9c3128 RSI: 00007ffd3a9c3118 RDI: 0000000000000001
+[    3.516195]  &lt;/TASK&gt;
+[    3.516240] Kernel Offset: 0x2a600000 from 0xffffffff81000000
+[    3.516376] ---[ end Kernel panic - not syncing: Attempted to kill init! exitcode=0x0000000b ]---
+<i></i></pre>
+</body>
+</html>

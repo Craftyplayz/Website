@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 7 Update Screen</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="60bfdde6-b1fd-4fd3-b929-b7e14e2191c7"></script>
+<style>
+html, body { margin: 0; height: 100%; }
+body {
+    display: grid; place-items: center; color: #fff; font: 20px "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(ellipse at 50% 45%, #2a76b4 0%, #164d80 35%, #0a2a4c 75%, #061a30 100%);
+    text-shadow: 0 1px 3px rgb(0 0 0 / .6);
+}
+.box { display: flex; align-items: center; gap: 18px; }
+.spin {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 15%, #9fd4ff 60%, #fff);
+    -webkit-mask: radial-gradient(circle, transparent 8px, #000 9px); mask: radial-gradient(circle, transparent 8px, #000 9px);
+    animation: s 1s linear infinite;
+}
+@keyframes s { to { transform: rotate(360deg); } }
+p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="box">
+    <div class="spin"></div>
+    <div>
+        <p>Configuring Windows updates</p>
+        <p><span data-pct>0</span>% complete</p>
+        <p>Do not turn off your computer.</p>
+    </div>
+</div>
+<script src="/extras/fake-updates/fake.js"></script>
+</body>
+</html>

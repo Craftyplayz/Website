@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Update Screen</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="60bfdde6-b1fd-4fd3-b929-b7e14e2191c7"></script>
+<style>
+html, body { margin: 0; height: 100%; }
+body { background: #000; color: #8e8e93; font: 13px -apple-system, "Helvetica Neue", Arial, sans-serif; display: grid; place-items: center; }
+main { display: flex; flex-direction: column; align-items: center; padding-top: 120px; }
+.bar { width: 220px; height: 6px; border-radius: 3px; background: #3a3a3c; overflow: hidden; }
+.bar i { display: block; height: 100%; width: calc(var(--pct, 0) * 1%); background: #f2f2f7; border-radius: 3px; transition: width .5s; }
+p { margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><i></i></div>
+<p>Installing update: about <span data-left>30</span> minutes remaining</p>
+</main>
+<script src="/extras/fake-updates/fake.js"></script>
+</body>
+</html>
