@@ -81,9 +81,9 @@ const UNDATED=['yt_subs','map_saved','map_reviews','pgs_games','pgs_game'];  // 
 // tiles: [metric, label, unit, format]; tops: [list, title, unit, format]
 const spend=Object.keys(ALL).filter(k=>k.startsWith('spend_')).map(k=>[k,'Spent '+(k==='spend_DOLLARS'?'($)':k.slice(6)),'',money(k.slice(6))]);
 const BLOCKS=[
-  {t:'YouTube',tiles:[['yt_watched','Videos watched','videos'],['ytm_plays','Music plays','songs'],['yt_searches','Searches','searches'],['yt_subs','Subscriptions','channels (now)']],
+  {t:'YouTube',tiles:[['yt_watched','Videos watched','not Shorts'],['yt_shorts','Shorts watched','Shorts'],['ytm_plays','Music plays','songs'],['yt_searches','Searches','searches'],['yt_subs','Subscriptions','channels (now)']],
    chart:[['yt_watched','videos']],heat:'yt_watched',
-   tops:[['yt_channel','Top channels','videos'],['yt_video','Most watched videos','times'],['ytm_artist','Top artists','plays'],['ytm_song','Top songs','plays'],['yt_search','Top searches','times']]},
+   tops:[['yt_channel','Top channels','videos'],['yt_video','Most watched videos','times'],['yt_short_channel','Top Shorts channels','Shorts'],['yt_short','Most watched Shorts','times'],['ytm_artist','Top artists','plays'],['ytm_song','Top songs','plays'],['yt_search','Top searches','times']]},
   {t:'Chrome',tiles:[['web_visits','Pages visited','visits']],chart:[['web_visits','visits']],heat:'web_visits',tops:[['site','Top sites','visits']]},
   {t:'Maps and places',tiles:[['map_visits','Place visits','stops'],['map_hours','Time at places','hours',dec],['map_km','Travelled','km',dec],['map_viewed','Places looked up','in Maps'],['map_searches','Maps searches','searches'],['map_directions','Directions','asked for'],['map_saved','Saved places','(now)'],['map_reviews','Reviews','written']],
    chart:[['map_km','km',dec],['map_viewed','places']],

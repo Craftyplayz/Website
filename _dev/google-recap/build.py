@@ -4,7 +4,7 @@ Update the live page with:  bash _dev/google-recap/update.sh <unzipped Takeout f
 Usage:  py -I build.py D:/takeout crafty [out.js]
 Every product is optional: a missing folder is skipped. What to tick in Takeout, and the phone-only Timeline file: README.md.
 """
-import collections, csv, datetime as dt, html, json, os, re, sys, unicodedata
+import collections, concurrent.futures, csv, datetime as dt, html, json, os, re, sys, unicodedata, urllib.request
 from urllib.parse import urlparse, parse_qs
 
 ROOT, NAME = sys.argv[1], sys.argv[2]
@@ -124,6 +124,49 @@ def site(u):
     return h[4:] if h.startswith('www.') else h or None
 
 # ---------- products ----------
+HERE = os.path.dirname(os.path.abspath(__file__))
+CACHE = os.path.join(HERE, 'cache', 'videos.json')  # gitignored: video id -> 1 Short, 0 not, -1 gone; saves ~1000 API calls per rebuild
+
+def is_short(duration, w, h):
+    """A Short is vertical or square and at most 3 minutes (Takeout doesn't say; the Data API's player size does). P0D = live stream."""
+    m = re.fullmatch(r'P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', duration or '')
+    secs = sum(int(x or 0) * k for x, k in zip(m.groups(), (86400, 3600, 60, 1))) if m else 0
+    return 0 < secs <= 180 and int(h or 0) >= int(w or 1)
+
+assert is_short('PT1M43S', 400, 400) and is_short('PT5S', 400, 711) and not is_short('PT5M56S', 400, 711) and not is_short('PT1M14S', 400, 225) and not is_short('P0D', 400, 711)
+
+def find_shorts(ids):
+    """Which of these video ids are Shorts, via YouTube Data API videos.list (50 ids per call, 1 quota unit each)."""
+    cache = load(CACHE) or {}
+    todo = sorted(i for i in ids if i not in cache)
+    try:
+        key = re.search(r"\$youtubekey\s*=\s*['\"]([^'\"]+)", open(os.path.join(HERE, '..', '..', 'php', 'config.php')).read())[1]
+    except (FileNotFoundError, TypeError):
+        key = None
+    if todo and not key:
+        WARN.append(f'No $youtubekey in php/config.php: {len(todo)} videos not checked for Shorts, counted as videos')
+        todo = []
+    def fetch(batch):
+        url = 'https://www.googleapis.com/youtube/v3/videos?part=contentDetails,player&maxWidth=400&id=' + ','.join(batch) + '&key=' + key
+        with urllib.request.urlopen(url, timeout=30) as r:
+            got = {v['id']: int(is_short(v['contentDetails'].get('duration'), v['player'].get('embedWidth'), v['player'].get('embedHeight'))) for v in json.load(r).get('items', [])}
+        return {i: got.get(i, -1) for i in batch}
+    if todo:
+        print(f'  checking {len(todo)} videos for Shorts...', flush=True)
+        failed, err = 0, None
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            for f in concurrent.futures.as_completed([pool.submit(fetch, todo[i:i + 50]) for i in range(0, len(todo), 50)]):
+                try:
+                    cache.update(f.result())
+                except OSError as e:  # quota or network: those stay unchecked, counted as videos, retried next build
+                    failed, err = failed + 1, e
+        if failed:
+            WARN.append(f'Shorts lookup failed for {failed} batches of 50 ({err}); they count as videos until a rebuild')
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(CACHE, 'w', encoding='utf-8') as f:
+            json.dump(cache, f, separators=(',', ':'))
+    return {i for i in ids if cache.get(i) == 1}
+
 def youtube():
     yt = os.path.join(T, 'YouTube and YouTube Music')
     h = lambda n: load(yt, 'history', n + '.json') or activity_html(os.path.join(yt, 'history', n + '.html')) or []
@@ -132,15 +175,18 @@ def youtube():
         FOUND['YouTube history'] = len(rows)
     else:
         rows = activity('YouTube')
+    rows = [e for e in rows if not any(d.get('name') == 'From Google Ads' for d in e.get('details', []))]
+    vid_id = lambda e: (re.search(r'[?&]v=([\w-]{11})', e.get('titleUrl') or '') or [None, None])[1]
+    shorts = find_shorts({vid_id(e) for e in rows if e.get('title', '').startswith('Watched ') and e.get('header') != 'YouTube Music'} - {None})
     for e in rows:
-        if any(d.get('name') == 'From Google Ads' for d in e.get('details', [])):
-            continue
         title, t = e.get('title', ''), iso(e['time'])
         ch = (e.get('subtitles') or [{}])[0].get('name')
         if title.startswith('Watched '):
             vid = title[8:] if e.get('titleUrl') and not title[8:].startswith('http') else None  # removed/private videos have no usable name
             if e.get('header') == 'YouTube Music':
                 hit(t, 'ytm_plays', heat=True, ytm_artist=ch and ch.removesuffix(' - Topic'), ytm_song=vid)
+            elif vid_id(e) in shorts:
+                hit(t, 'yt_shorts', heat=True, yt_short_channel=ch, yt_short=vid)
             else:
                 hit(t, 'yt_watched', heat=True, yt_channel=ch, yt_video=vid)
         elif title.startswith('Searched for '):

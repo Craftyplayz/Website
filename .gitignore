@@ -42,6 +42,7 @@ private/discord/*/.ht*
 # Google Takeout recap stats (personal: history, places, payments) - built by _dev/google-recap, server only
 private/google/*/data.js
 private/google/*/.ht*
+_dev/google-recap/cache/
 
 # booru saved groups/presets - written by /private/booru/ on the server
 private/booru/booru_data.json
