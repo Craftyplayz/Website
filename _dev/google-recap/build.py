@@ -4,7 +4,7 @@ Update the live page with:  bash _dev/google-recap/update.sh <unzipped Takeout f
 Usage:  py -I build.py D:/takeout crafty [out.js]
 Every product is optional: a missing folder is skipped. What to tick in Takeout, and the phone-only Timeline file: README.md.
 """
-import collections, csv, datetime as dt, json, os, re, sys
+import collections, csv, datetime as dt, html, json, os, re, sys, unicodedata
 from urllib.parse import urlparse, parse_qs
 
 ROOT, NAME = sys.argv[1], sys.argv[2]
@@ -69,12 +69,47 @@ def load(*parts):
     except (FileNotFoundError, NotADirectoryError):
         return None
 
+ZONE = {'UTC': 0, 'GMT': 0, 'CET': 1, 'CEST': 2, 'BST': 1}  # Takeout labels its HTML "CET" all year: checked against Chrome's UTC history, it is a fixed +1
+
+def _txt(s):
+    return html.unescape(re.sub(r'<[^>]+>', '', s)).replace('\xa0', ' ').strip()
+
+def activity_html(path):
+    """Takeout's default HTML activity pages, turned into the same dicts as its JSON: header, title, titleUrl, subtitles, details, time (UTC)."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            s = f.read().replace('\u202f', ' ')
+    except FileNotFoundError:
+        return None
+    out, bad = [], collections.Counter()
+    for c in s.split('<div class="outer-cell')[1:]:
+        head = re.search(r'mdl-typography--title">(.*?)<br>', c)
+        body = re.search(r'body-1">(.*?)</div>', c, re.S)
+        parts = [x for x in (body[1] if body else '').split('<br>') if x.strip()]
+        m = parts and re.fullmatch(r'(\w{3} \d+, \d{4}, \d+:\d\d:\d\d [AP]M) ([A-Z]{2,5})', parts[-1].strip())
+        if not m or m[2] not in ZONE:
+            bad[m[2] if m else 'no date'] += 1
+            continue
+        t = dt.datetime.strptime(m[1], '%b %d, %Y, %I:%M:%S %p') - dt.timedelta(hours=ZONE[m[2]])
+        cap = c.split('<b>Details:</b>', 1)[1].split('<b>', 1)[0] if '<b>Details:</b>' in c else ''
+        link = re.search(r'<a href="([^"]*)"', parts[0])
+        title = _txt(parts[0])
+        e = {'header': _txt(head[1]) if head else '', 'title': ('Viewed ' if parts[0].lstrip().startswith('<a') and not title.startswith('Viewed ') else '') + title,
+             'time': t.strftime('%Y-%m-%dT%H:%M:%SZ'), 'subtitles': [{'name': _txt(x)} for x in parts[1:-1]],
+             'details': [{'name': _txt(x)} for x in re.findall(r'&emsp;(.*?)<br>', cap)]}
+        if link:
+            e['titleUrl'] = html.unescape(link[1])
+        out.append(e)
+    if bad:
+        WARN.append(f'{os.path.relpath(path, T)}: skipped {sum(bad.values())} entries ({dict(bad)})')
+    return out
+
 def activity(product):
-    """My Activity/<product>/MyActivity.json. Takeout's default for My Activity is HTML, which this skips."""
+    """My Activity/<product>/MyActivity.json, or the .html Takeout gives by default."""
     d = os.path.join(T, 'My Activity', product)
     j = load(d, 'MyActivity.json')
-    if j is None and os.path.exists(os.path.join(d, 'MyActivity.html')):
-        WARN.append(f'My Activity/{product} came as HTML: export My Activity again with format JSON')
+    if j is None:
+        j = activity_html(os.path.join(d, 'MyActivity.html'))
     if j:
         FOUND[f'My Activity/{product}'] = len(j)
     return j or []
@@ -91,7 +126,8 @@ def site(u):
 # ---------- products ----------
 def youtube():
     yt = os.path.join(T, 'YouTube and YouTube Music')
-    rows = (load(yt, 'history', 'watch-history.json') or []) + (load(yt, 'history', 'search-history.json') or [])
+    h = lambda n: load(yt, 'history', n + '.json') or activity_html(os.path.join(yt, 'history', n + '.html')) or []
+    rows = h('watch-history') + h('search-history')
     if rows:
         FOUND['YouTube history'] = len(rows)
     else:
@@ -116,16 +152,21 @@ def youtube():
         pass
 
 def chrome():
-    rows = activity('Chrome')  # years of history if Web & App Activity kept it
-    for e in rows:
-        if e.get('title', '').startswith('Visited '):
-            hit(iso(e['time']), 'web_visits', heat=True, site=site(e.get('titleUrl')))
-    if rows:
-        return
-    hist = (load(T, 'Chrome', 'History.json') or {}).get('Browser History', [])  # fallback: synced history, ~90 days
-    FOUND['Chrome/History.json'] = len(hist)
+    # Chrome/History.json (synced, recent months, every visit) wins where it exists;
+    # My Activity (years back, but thinner) fills in only before it starts, so nothing counts twice
+    hist = (load(T, 'Chrome', 'History.json') or {}).get('Browser History', [])
+    if hist:
+        FOUND['Chrome/History.json'] = len(hist)
+    start = None
     for e in hist:
-        hit(epoch(e['time_usec'] / 1e6), 'web_visits', heat=True, site=site(e.get('url')))
+        t = epoch(e['time_usec'] / 1e6)
+        start = min(start or t, t)
+        hit(t, 'web_visits', heat=True, site=site(e.get('url')))
+    for e in activity('Chrome'):
+        if e.get('title', '').startswith('Visited '):
+            t = iso(e['time'])
+            if not start or t < start:
+                hit(t, 'web_visits', heat=True, site=site(e.get('titleUrl')))
 
 KIND = {**dict.fromkeys('doc docx odt rtf txt pdf md'.split(), 'Documents'), **dict.fromkeys('xls xlsx ods csv'.split(), 'Spreadsheets'),
         **dict.fromkeys('ppt pptx odp'.split(), 'Slides'), **dict.fromkeys('jpg jpeg png gif webp heic bmp svg'.split(), 'Images'),
@@ -228,9 +269,9 @@ def maps():
         hit(None, 'map_reviews', len(reviews))
     for e in activity('Maps'):
         title = e.get('title', '')
-        for pre in ('Searched for ', 'Directions to '):
-            if title.startswith(pre):
-                hit(iso(e['time']), 'map_searches', map_search=title[len(pre):])
+        for pre, metric, top in (('Searched for ', 'map_searches', 'map_search'), ('Directions to ', 'map_directions', 'map_dest'), ('Viewed ', 'map_viewed', 'map_place')):
+            if title.startswith(pre) and title != 'Viewed your Timeline':
+                hit(iso(e['time']), metric, **{top: title[len(pre):].removeprefix('area around ')})
 
 VID = {'mp4', 'mov', 'webm', 'mkv', 'avi', '3gp', 'm4v', 'mts'}
 
@@ -259,8 +300,48 @@ def photos():
     if n:
         FOUND['Google Photos sidecars'] = n
 
+DUR = {'hour': 3600, 'minute': 60, 'second': 1}
+
+GENERIC = {'app', 'android', 'gp', 'free', 'paid', 'google', 'game', 'games', 'mobile', 'global'}
+# packages whose app title isn't in Installs/Library under a matching name; add more as they show up
+KNOWN = {'com.nianticlabs.pokemongo': 'Pokémon GO', 'com.mojang.minecraftpe': 'Minecraft', 'com.miniclip.eightballpool': '8 Ball Pool',
+         'com.wgkammerer.testgui.basiccharactersheet.app': '5e Character Sheet'}
+
+def _key(s):
+    return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
+
+def game_name(pkg, names):
+    """com.nianticlabs.pokemongo -> 'Pokemon GO': the longest installed title (before any ' - ' or ':') found inside the package name."""
+    if pkg in KNOWN:
+        return KNOWN[pkg]
+    pk = _key(''.join(pkg.split('.')[1:]))
+    found = max((n for n in names if len(_key(re.split(r' - |:', n)[0])) >= 4 and _key(re.split(r' - |:', n)[0]) in pk),
+                key=lambda n: len(_key(re.split(r' - |:', n)[0])), default=None)
+    if found:
+        return re.split(r' - ', found)[0].replace('_', ':')
+    part = next((x for x in reversed(pkg.split('.')) if x.lower() not in GENERIC), pkg)
+    return re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', part)[:1].upper() + re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', part)[1:]
+
+assert game_name('com.mojang.minecraftpe', ['Minecraft']) == 'Minecraft' and game_name('com.geoguessr.app', []) == 'Geoguessr'
+assert game_name('com.nianticlabs.pokemongo', ['Pok\u00e9mon GO', 'Go']) == 'Pok\u00e9mon GO'
+
+def playtime(names):
+    """Google Play Games Services/Global/Playtime.html: per day, per app package, how long it ran."""
+    try:
+        with open(os.path.join(T, 'Google Play Games Services', 'Global', 'Playtime.html'), encoding='utf-8') as f:
+            text = _txt(re.sub(r'<[^>]+>', ' | ', f.read().replace('\u202f', ' ')))
+    except FileNotFoundError:
+        return
+    text = re.sub(r'(\s*\|\s*)+', ' | ', text)
+    rows = re.findall(r'\| ([A-Za-z]\w*(?:\.\w+)+) \| ((?:\d+ (?:hour|minute|second)s? ?)+) \| (\w+ \d+, \d{4}) at [\d:]+ [AP]M UTC \|[^|]*\| (\d+) \|', text)
+    FOUND['Play Games Playtime.html'] = len(rows)
+    for pkg, dur, day, sessions in rows:
+        secs = sum(int(n) * DUR[u] for n, u in re.findall(r'(\d+) (hour|minute|second)', dur))
+        t = dt.datetime.strptime(day, '%B %d, %Y')  # whole days only: every session is stamped 7:00 AM
+        hit(t, 'play_hours', secs / 3600, game_h=game_name(pkg, names))
+        hit(t, 'play_sessions', int(sessions))
+
 def games():
-    # shortcut: guessed from Takeout docs, not a real export yet; check against the owner's files when they arrive
     for prod in sorted(os.listdir(os.path.join(T, 'My Activity'))) if os.path.isdir(os.path.join(T, 'My Activity')) else []:
         if 'Play Games' in prod:
             for e in activity(prod):
@@ -273,25 +354,29 @@ def games():
         i = e.get('install', {})
         ts = i.get('firstInstallationTime')
         hit(iso(ts) if ts else None, 'play_installs', app=i.get('doc', {}).get('title'))
-    pgs = os.path.join(T, 'Google Play Games Services')
-    if os.path.isdir(pgs):
-        g = os.path.join(pgs, 'Games') if os.path.isdir(os.path.join(pgs, 'Games')) else pgs
-        names = [d for d in os.listdir(g) if os.path.isdir(os.path.join(g, d))]
-        FOUND['Google Play Games Services'] = len(names)
-        for d in names:
-            hit(None, 'pgs_games', pgs_game=d)
+    g = os.path.join(T, 'Google Play Games Services', 'Games')
+    names = [d for d in os.listdir(g) if os.path.isdir(os.path.join(g, d))] if os.path.isdir(g) else []
+    if names:
+        FOUND['Google Play Games Services/Games'] = len(names)
+    for d in names:
+        hit(None, 'pgs_games', pgs_game=d)
+    lib = load(T, 'Google Play Store', 'Library.json') or []
+    playtime(names + [i.get('install', {}).get('doc', {}).get('title') or '' for i in inst]
+             + [d['libraryDoc']['doc'].get('title') or '' for d in lib if d.get('libraryDoc', {}).get('doc', {}).get('documentType') == 'Android Apps'])
 
-CUR = {'£': 'GBP', '$': 'USD', '€': 'EUR'}
+CUR = {'£': 'GBP', '$': 'DOLLARS', '€': 'EUR'}  # "$" alone could be US or Australian
 TIME_FMTS = ('%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S', '%d %b %Y, %H:%M:%S', '%d %b %Y, %H:%M', '%b %d, %Y, %I:%M:%S %p', '%b %d, %Y, %I:%M %p', '%d/%m/%Y %H:%M:%S', '%d/%m/%Y %H:%M', '%d/%m/%Y')
 
 def when(s):  # Google Pay CSV dates vary by region; unknown formats count as undated
-    s = re.sub(r'\s+[A-Z]{2,5}([+-]\d+)?$', '', (s or '').strip())  # drop a trailing ' GMT' / ' UTC+1'
+    s = re.sub(r'\s+(?!AM$|PM$)[A-Z]{2,5}([+-]\d+)?$', '', (s or '').replace('\u202f', ' ').strip())  # drop a trailing ' GMT' / ' UTC+1'
     for f in TIME_FMTS:
         try:
             return dt.datetime.strptime(s[:19] if 'T' in f else s, f)
         except ValueError:
             pass
     return None
+
+assert when('Nov 5, 2026, 6:06 AM') == dt.datetime(2026, 11, 5, 6, 6) and when('2024-07-01T12:00:00Z') == dt.datetime(2024, 7, 1, 12)
 
 def wallet():
     # shortcut: column names guessed from Google Pay transaction CSVs (Time, Description, Amount); check against the owner's files
@@ -314,9 +399,18 @@ def wallet():
                         bad += t is None
                         where = r.get('Description') or r.get('Merchant') or r.get('Product')
                         hit(t, 'payments', heat=t is not None, pay_where=where)
-                        hit(t, 'spend_' + cur, abs(float(m[0].replace(',', ''))), spend_where=where)
+                        hit(t, 'spend_' + cur, abs(float(m[0].replace(',', ''))), spend_where=where if cur == 'GBP' else f'{where} ({cur})')
     if n:
         FOUND['Google Pay / Wallet CSV rows'] = n
+    for e in activity('Google Pay'):  # card taps: no shop name, only an estimated amount
+        title = e.get('title', '')
+        amt = next((m for d in e.get('details', []) if 'amount' in d['name'].lower() for m in [re.search(r'([£$€])\s*([\d,]+\.?\d*)', d['name'])] if m), None)
+        if not amt or 'failed' in title:
+            continue
+        t = iso(e['time'])
+        where = 'Transit' if 'transit' in title else 'Contactless'
+        hit(t, 'payments', heat=True, pay_where=where)
+        hit(t, 'spend_' + CUR[amt[1]], float(amt[2].replace(',', '')), spend_where=where if amt[1] == '£' else f'{where} ({amt[1]})')
     if bad:
         WARN.append(f'{bad} payments had a date format build.py does not know (add it to TIME_FMTS)')
 

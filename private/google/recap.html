@@ -72,28 +72,30 @@ const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;');
 const fmt=n=>Math.round(n||0).toLocaleString('en-GB');
 const dec=n=>(n||0)>=100?fmt(n):(Math.round((n||0)*10)/10).toLocaleString('en-GB');
-const SYM={GBP:'£',USD:'$',EUR:'€'};
+const SYM={GBP:'£',USD:'US$',EUR:'€',DOLLARS:'$',AUD:'A$'};
 const money=c=>n=>(SYM[c]||c+' ')+(n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ALL=R.periods.all.n;
+const UNDATED=['yt_subs','map_saved','map_reviews','pgs_games','pgs_game'];  // Google gives no date: All time only
 
 // one block per Google product; a block, tile or list with nothing in it all time is left out
 // tiles: [metric, label, unit, format]; tops: [list, title, unit, format]
-const spend=Object.keys(ALL).filter(k=>k.startsWith('spend_')).map(k=>[k,'Spent '+k.slice(6),'',money(k.slice(6))]);
+const spend=Object.keys(ALL).filter(k=>k.startsWith('spend_')).map(k=>[k,'Spent '+(k==='spend_DOLLARS'?'($)':k.slice(6)),'',money(k.slice(6))]);
 const BLOCKS=[
   {t:'YouTube',tiles:[['yt_watched','Videos watched','videos'],['ytm_plays','Music plays','songs'],['yt_searches','Searches','searches'],['yt_subs','Subscriptions','channels (now)']],
-   chart:['yt_watched','videos'],heat:'yt_watched',
+   chart:[['yt_watched','videos']],heat:'yt_watched',
    tops:[['yt_channel','Top channels','videos'],['yt_video','Most watched videos','times'],['ytm_artist','Top artists','plays'],['ytm_song','Top songs','plays'],['yt_search','Top searches','times']]},
-  {t:'Chrome',tiles:[['web_visits','Pages visited','visits']],chart:['web_visits','visits'],heat:'web_visits',tops:[['site','Top sites','visits']]},
-  {t:'Maps and places',tiles:[['map_visits','Place visits','stops'],['map_hours','Time at places','hours',dec],['map_km','Travelled','km',dec],['map_searches','Maps searches','searches'],['map_saved','Saved places','(now)'],['map_reviews','Reviews','(now)']],
-   chart:['map_km','km',dec],
-   tops:[['place','Most visited','visits'],['place_h','Most time spent','h',dec],['travel','How you travelled','km',dec],['map_search','Maps searches','times']]},
-  {t:'Photos',tiles:[['photos','Photos','taken'],['videos','Videos','taken'],['album_items','In albums','items']],chart:['photos','photos'],heat:'photos',
+  {t:'Chrome',tiles:[['web_visits','Pages visited','visits']],chart:[['web_visits','visits']],heat:'web_visits',tops:[['site','Top sites','visits']]},
+  {t:'Maps and places',tiles:[['map_visits','Place visits','stops'],['map_hours','Time at places','hours',dec],['map_km','Travelled','km',dec],['map_viewed','Places looked up','in Maps'],['map_searches','Maps searches','searches'],['map_directions','Directions','asked for'],['map_saved','Saved places','(now)'],['map_reviews','Reviews','written']],
+   chart:[['map_km','km',dec],['map_viewed','places']],
+   tops:[['place','Most visited','visits'],['map_place','Most looked-up places','times'],['map_dest','Top directions to','times'],['place_h','Most time spent','h',dec],['travel','How you travelled','km',dec],['map_search','Maps searches','times']]},
+  {t:'Photos',tiles:[['photos','Photos','taken'],['videos','Videos','taken'],['album_items','In albums','items']],chart:[['photos','photos']],heat:'photos',
    tops:[['photo_spot','Photo spots (~1 km)','photos'],['album','Albums','items']]},
-  {t:'Drive',tiles:[['drive_files','Files','last changed'],['drive_mb','Size','MB',dec]],chart:['drive_files','files'],
+  {t:'Drive',tiles:[['drive_files','Files','last changed'],['drive_mb','Size','MB',dec]],chart:[['drive_files','files']],
    tops:[['drive_kind','File types','files'],['drive_kind_mb','Space by type','MB',dec]]},
-  {t:'Google Play',tiles:[['play_events','Game activity','events'],['play_installs','Apps installed','installs'],['pgs_games','Games with saves','games']],chart:['play_events','events'],
-   tops:[['game','Games','events'],['app','Installed apps',''],['pgs_game','Games with save data','']]},
-  {t:'Wallet',tiles:[['payments','Payments','made'],...spend],chart:['payments','payments'],heat:'payments',
+  {t:'Google Play',tiles:[['play_hours','Game time','hours (from Aug 2024)',dec],['play_sessions','Game sessions','sessions'],['play_events','Games opened','times'],['play_installs','Apps installed','installs'],['pgs_games','Games with saves','games']],
+   chart:[['play_hours','h',dec],['play_events','times']],
+   tops:[['game_h','Most played games','h',dec],['game','Games opened most','times'],['app','Installed apps',''],['pgs_game','Games with save data','']]},
+  {t:'Wallet',tiles:[['payments','Payments','made'],...spend],chart:[['payments','payments']],heat:'payments',
    tops:[['spend_where','Where the money went','',spend.length===1?spend[0][3]:dec],['pay_where','Most payments to','times']]}
 ];
 
@@ -132,16 +134,16 @@ function render(){
   h+=yr?'<p class="cap">Click a year bar to open that year.</p>':`<div class="mchips" role="group" aria-label="Month">${['Whole year',...MN].map((n,i)=>`<button data-mc="${i-1}" aria-pressed="${m===i-1}">${n}</button>`).join('')}</div>`;
   if(R.warn&&R.warn.length)h+=`<div class="notes">${R.warn.map(w=>`<p>⚠ ${esc(w)}</p>`).join('')}</div>`;
   BLOCKS.forEach(b=>{
-    const tiles=b.tiles.filter(t=>ALL[t[0]]);
+    const tiles=b.tiles.filter(t=>ALL[t[0]]&&(yr||!UNDATED.includes(t[0])));
     if(!tiles.length)return;
-    const f=b.chart[2]||fmt;
+    const C=b.chart.find(c=>ALL[c[0]])||b.chart[0],f=C[2]||fmt;
     h+=`<h2>${b.t}</h2><div class="tiles">${tiles.map(([k,l,u,tf])=>`<div class="tile"><span>${l}</span><b>${(tf||fmt)(p.n[k])}</b><em>${u}</em></div>`).join('')}</div><div class="pgrid">`;
-    h+=`<section class="panel"><h3>${tiles.find(t=>t[0]===b.chart[0])?.[1]||b.chart[1]} per ${yr?'year':'month'}</h3>${bars(y,b.chart[0],b.chart[1],f,yr?-1:m)}</section>`;
-    b.tops.filter(t=>(R.periods.all.top[t[0]]||[]).length).forEach(([k,l,u,tf])=>{
+    h+=`<section class="panel"><h3>${tiles.find(t=>t[0]===C[0])?.[1]||C[1]} per ${yr?'year':'month'}</h3>${bars(y,C[0],C[1],f,yr?-1:m)}</section>`;
+    b.tops.filter(t=>(R.periods.all.top[t[0]]||[]).length&&(yr||!UNDATED.includes(t[0]))).forEach(([k,l,u,tf])=>{
       const l2=(p.top[k]||[]).slice(0,5);
       h+=`<section class="panel"><h3>${l}</h3>${l2.length?rows(l2,tf||fmt,u):'<p class="nd">nothing this time</p>'}</section>`;
     });
-    if(b.heat&&ALL[b.heat])h+=`<section class="panel wide"><h3>Busiest hour × weekday</h3>${heat(p.heat[b.heat],b.chart[1])}</section>`;
+    if(b.heat&&ALL[b.heat])h+=`<section class="panel wide"><h3>Busiest hour × weekday</h3>${heat(p.heat[b.heat],C[1])}</section>`;
     h+='</div>';
   });
   h+=`<p class="foot">Built from a Google Takeout export. Times are UK local. Data runs to ${esc(R.last_day||'?')}. Undated things (subscriptions, saved places) only count in All time. Generated ${esc(R.generated)}.</p>`;

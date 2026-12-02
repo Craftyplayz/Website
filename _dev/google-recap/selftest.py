@@ -33,6 +33,10 @@ with tempfile.TemporaryDirectory() as tmp:
         {'startTime': '2024-07-01T10:00:00.000+01:00', 'endTime': '2024-07-01T10:30:00.000+01:00', 'activity': {'distanceMeters': 5000.0, 'topCandidate': {'type': 'IN_PASSENGER_VEHICLE'}}}]})
     put(T, 'Google Pay/Google transactions/transactions_1.csv', [['Time', 'Transaction ID', 'Description', 'Product', 'Payment method', 'Status', 'Amount'],
         ['2024-07-01T12:00:00Z', 'x', 'Steam', 'Google Play', 'Visa', 'Complete', '£4.99'], ['someday', 'y', 'Shop', '', '', '', '£1.00']])
+    for path, body in (('My Activity/Google Play Games/MyActivity.html', '<div class="outer-cell mdl-cell"><div class="mdl-grid"><div class="header-cell"><p class="mdl-typography--title">Google Play Games<br></p></div><div class="content-cell mdl-typography--body-1">Played\xa0Tap Titans 2<br>Oct 24, 2026, 2:41:54\u202fAM CET<br></div><div class="content-cell mdl-typography--caption"></div></div></div>'), ('My Activity/Google Pay/MyActivity.html', '<div class="outer-cell mdl-cell"><div class="mdl-grid"><div class="header-cell"><p class="mdl-typography--title">Google Pay<br></p></div><div class="content-cell mdl-typography--body-1">Used Google Pay to attempt contactless payment at a place<br>Dec 1, 2026, 8:10:17\u202fPM CET<br></div><div class="content-cell mdl-typography--caption"><b>Details:</b><br>&emsp;Estimated amount: £13.32<br><b>Why</div></div></div><div class="outer-cell mdl-cell"><div class="mdl-grid"><div class="header-cell"><p class="mdl-typography--title">Google Pay<br></p></div><div class="content-cell mdl-typography--body-1">Used Google Pay to attempt contactless payment that failed at a place<br>Dec 1, 2026, 8:10:17\u202fPM CET<br></div><div class="content-cell mdl-typography--caption"><b>Details:</b><br>&emsp;Estimated amount: £9.00<br></div></div></div>'),
+                       ('My Activity/Maps/MyActivity.html', '<div class="outer-cell mdl-cell"><div class="mdl-grid"><div class="header-cell"><p class="mdl-typography--title">Maps<br></p></div><div class="content-cell mdl-typography--body-1"><a href="https://www.google.com/maps/place/Fiji">Fiji</a><br>Nov 22, 2026, 5:48:07\u202fPM CET<br></div><div class="content-cell mdl-typography--caption"></div></div></div><div class="outer-cell mdl-cell"><div class="mdl-grid"><div class="header-cell"><p class="mdl-typography--title">Maps<br></p></div><div class="content-cell mdl-typography--body-1"><a href="x">Viewed area around Poole</a><br>Nov 22, 2026, 5:48:07\u202fPM CET<br></div><div class="content-cell mdl-typography--caption"></div></div></div>'), ('Google Play Games Services/Global/Playtime.html', '<table><tr><td>com.nianticlabs.pokemongo</td><td>1 hour 30 minutes</td><td>August 31, 2024 at 7:00:00\u202fAM UTC</td><td>August 31, 2024 at 8:30:00 AM UTC</td><td>3</td></tr></table>')):
+        os.makedirs(os.path.dirname(os.path.join(T, path)), exist_ok=True)
+        open(os.path.join(T, path), 'w', encoding='utf-8').write(body)
     out = os.path.join(tmp, 'data.js')
     subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py'), tmp, 'selftest', out], check=True)
     R = json.loads(open(out, encoding='utf-8').read()[len('window.RECAP='):-2])
@@ -46,7 +50,10 @@ assert n['photos'] == 1 and n['album_items'] == 1 and a['top']['album'] == [['Ho
 assert a['top']['photo_spot'] == [['51.50, -0.14', 1]]
 assert n['map_visits'] == 2 and a['top']['place_h'] == [['Home', 2.0], ['Old Pub', 2.0]], a['top']  # 'Too New' is after the phone export starts
 assert n['map_km'] == 5.0 and a['top']['travel'] == [['passenger vehicle', 5.0]]
-assert n['payments'] == 2 and n['spend_GBP'] == 5.99 and y24['n']['spend_GBP'] == 4.99, n  # 'someday' counts as undated
+assert n['payments'] == 3 and n['spend_GBP'] == 19.31 and y24['n']['spend_GBP'] == 4.99, n  # HTML tap counted, failed tap skipped  # 'someday' counts as undated
 assert any('date format' in w for w in R['warn'])
-assert n['drive_files'] == 1 and R['years'] == [2023, 2024, 2025] and R['last_day'] == '2025-01-03'
+assert n['drive_files'] == 1 and R['years'] == [2023, 2024, 2025, 2026] and R['last_day'] == '2026-12-01', (R['years'], R['last_day'])
+assert a['top']['game'] == [['Tap Titans 2', 1]] and R['periods']['2026-10']['n']['play_events'] == 1  # 02:41 CET = 01:41 UTC = 02:41 BST
+assert a['top']['game_h'] == [['Pokémon GO', 1.5]] and n['play_sessions'] == 3
+assert a['top']['map_place'] == [['Fiji', 1], ['Poole', 1]], a['top']['map_place']
 print('selftest ok')
